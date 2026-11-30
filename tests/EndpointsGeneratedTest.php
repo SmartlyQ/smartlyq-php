@@ -1348,6 +1348,139 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/edits/test-id/export'], $this->calls[0]);
     }
 
+    public function test_funnels_list(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->list();
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels'], $this->calls[0]);
+    }
+
+    public function test_funnels_create(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->create([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/funnels'], $this->calls[0]);
+    }
+
+    public function test_funnels_listTemplates(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->listTemplates();
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/templates'], $this->calls[0]);
+    }
+
+    public function test_funnels_listForms(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->listForms();
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/forms'], $this->calls[0]);
+    }
+
+    public function test_funnels_get(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->get('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_update(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->update('test-id', []);
+        $this->assertSame(['method' => 'PATCH', 'path' => '/funnels/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_delete(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->delete('test-id');
+        $this->assertSame(['method' => 'DELETE', 'path' => '/funnels/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_getPreviewLink(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->getPreviewLink('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id/preview-link'], $this->calls[0]);
+    }
+
+    public function test_funnels_listSteps(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->listSteps('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id/steps'], $this->calls[0]);
+    }
+
+    public function test_funnels_createStep(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->createStep('test-id', []);
+        $this->assertSame(['method' => 'POST', 'path' => '/funnels/test-id/steps'], $this->calls[0]);
+    }
+
+    public function test_funnels_reorderSteps(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->reorderSteps('test-id', []);
+        $this->assertSame(['method' => 'POST', 'path' => '/funnels/test-id/steps/reorder'], $this->calls[0]);
+    }
+
+    public function test_funnels_getStep(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->getStep('test-id', 'test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id/steps/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_updateStep(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->updateStep('test-id', 'test-id', []);
+        $this->assertSame(['method' => 'PATCH', 'path' => '/funnels/test-id/steps/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_deleteStep(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->deleteStep('test-id', 'test-id');
+        $this->assertSame(['method' => 'DELETE', 'path' => '/funnels/test-id/steps/test-id'], $this->calls[0]);
+    }
+
+    public function test_funnels_setStepContent(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->setStepContent('test-id', 'test-id', []);
+        $this->assertSame(['method' => 'PUT', 'path' => '/funnels/test-id/steps/test-id/content'], $this->calls[0]);
+    }
+
+    public function test_funnels_getStats(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->getStats('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id/stats'], $this->calls[0]);
+    }
+
+    public function test_funnels_listStepVersions(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->listStepVersions('test-id', 'test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/funnels/test-id/steps/test-id/versions'], $this->calls[0]);
+    }
+
+    public function test_funnels_restoreStepVersion(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->restoreStepVersion('test-id', 'test-id', 'test-id');
+        $this->assertSame(['method' => 'POST', 'path' => '/funnels/test-id/steps/test-id/versions/test-id/restore'], $this->calls[0]);
+    }
+
+    public function test_funnels_copyFromUrls(): void
+    {
+        $sq = $this->client();
+        $sq->funnels->copyFromUrls([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/funnels/copy-from-urls'], $this->calls[0]);
+    }
+
     public function test_images_generate(): void
     {
         $sq = $this->client();
@@ -2613,6 +2746,118 @@ final class EndpointsGeneratedTest extends TestCase
         $sq = $this->client();
         $sq->webhooks->replayDelivery('test-id');
         $this->assertSame(['method' => 'POST', 'path' => '/webhooks/deliveries/test-id/replay'], $this->calls[0]);
+    }
+
+    public function test_websites_list(): void
+    {
+        $sq = $this->client();
+        $sq->websites->list();
+        $this->assertSame(['method' => 'GET', 'path' => '/websites'], $this->calls[0]);
+    }
+
+    public function test_websites_create(): void
+    {
+        $sq = $this->client();
+        $sq->websites->create([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/websites'], $this->calls[0]);
+    }
+
+    public function test_websites_listTemplates(): void
+    {
+        $sq = $this->client();
+        $sq->websites->listTemplates();
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/templates'], $this->calls[0]);
+    }
+
+    public function test_websites_listForms(): void
+    {
+        $sq = $this->client();
+        $sq->websites->listForms();
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/forms'], $this->calls[0]);
+    }
+
+    public function test_websites_get(): void
+    {
+        $sq = $this->client();
+        $sq->websites->get('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_update(): void
+    {
+        $sq = $this->client();
+        $sq->websites->update('test-id', []);
+        $this->assertSame(['method' => 'PATCH', 'path' => '/websites/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_delete(): void
+    {
+        $sq = $this->client();
+        $sq->websites->delete('test-id');
+        $this->assertSame(['method' => 'DELETE', 'path' => '/websites/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_getPreviewLink(): void
+    {
+        $sq = $this->client();
+        $sq->websites->getPreviewLink('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/test-id/preview-link'], $this->calls[0]);
+    }
+
+    public function test_websites_listPages(): void
+    {
+        $sq = $this->client();
+        $sq->websites->listPages('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/test-id/pages'], $this->calls[0]);
+    }
+
+    public function test_websites_createPage(): void
+    {
+        $sq = $this->client();
+        $sq->websites->createPage('test-id', []);
+        $this->assertSame(['method' => 'POST', 'path' => '/websites/test-id/pages'], $this->calls[0]);
+    }
+
+    public function test_websites_reorderPages(): void
+    {
+        $sq = $this->client();
+        $sq->websites->reorderPages('test-id', []);
+        $this->assertSame(['method' => 'POST', 'path' => '/websites/test-id/pages/reorder'], $this->calls[0]);
+    }
+
+    public function test_websites_getPage(): void
+    {
+        $sq = $this->client();
+        $sq->websites->getPage('test-id', 'test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/websites/test-id/pages/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_updatePage(): void
+    {
+        $sq = $this->client();
+        $sq->websites->updatePage('test-id', 'test-id', []);
+        $this->assertSame(['method' => 'PATCH', 'path' => '/websites/test-id/pages/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_deletePage(): void
+    {
+        $sq = $this->client();
+        $sq->websites->deletePage('test-id', 'test-id');
+        $this->assertSame(['method' => 'DELETE', 'path' => '/websites/test-id/pages/test-id'], $this->calls[0]);
+    }
+
+    public function test_websites_setPageContent(): void
+    {
+        $sq = $this->client();
+        $sq->websites->setPageContent('test-id', 'test-id', []);
+        $this->assertSame(['method' => 'PUT', 'path' => '/websites/test-id/pages/test-id/content'], $this->calls[0]);
+    }
+
+    public function test_websites_setHomePage(): void
+    {
+        $sq = $this->client();
+        $sq->websites->setHomePage('test-id', 'test-id');
+        $this->assertSame(['method' => 'POST', 'path' => '/websites/test-id/pages/test-id/home'], $this->calls[0]);
     }
 
     public function test_whatsApp_sendWhatsAppMessage(): void

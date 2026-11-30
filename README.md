@@ -384,6 +384,30 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->edits->update($uid, $body)` | `PATCH /edits/{uid}` | Update a video edit |
 | `$sq->edits->export($uid)` | `POST /edits/{uid}/export` | Export a video edit |
 
+### Funnels
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `$sq->funnels->list($query?)` | `GET /funnels` | List funnels |
+| `$sq->funnels->create($body)` | `POST /funnels` | Create a funnel |
+| `$sq->funnels->listTemplates()` | `GET /funnels/templates` | List funnel templates |
+| `$sq->funnels->listForms()` | `GET /funnels/forms` | List forms to place on steps |
+| `$sq->funnels->get($hash)` | `GET /funnels/{hash}` | Get a funnel |
+| `$sq->funnels->update($hash, $body)` | `PATCH /funnels/{hash}` | Update a funnel |
+| `$sq->funnels->delete($hash)` | `DELETE /funnels/{hash}` | Delete a funnel |
+| `$sq->funnels->getPreviewLink($hash)` | `GET /funnels/{hash}/preview-link` | Get the funnel's preview links |
+| `$sq->funnels->listSteps($hash)` | `GET /funnels/{hash}/steps` | List a funnel's steps |
+| `$sq->funnels->createStep($hash, $body)` | `POST /funnels/{hash}/steps` | Add a step |
+| `$sq->funnels->reorderSteps($hash, $body)` | `POST /funnels/{hash}/steps/reorder` | Reorder steps |
+| `$sq->funnels->getStep($hash, $stepId)` | `GET /funnels/{hash}/steps/{step_id}` | Get a step |
+| `$sq->funnels->updateStep($hash, $stepId, $body)` | `PATCH /funnels/{hash}/steps/{step_id}` | Update a step |
+| `$sq->funnels->deleteStep($hash, $stepId)` | `DELETE /funnels/{hash}/steps/{step_id}` | Delete a step |
+| `$sq->funnels->setStepContent($hash, $stepId, $body)` | `PUT /funnels/{hash}/steps/{step_id}/content` | Set a step's page |
+| `$sq->funnels->getStats($hash, $query?)` | `GET /funnels/{hash}/stats` | Get funnel stats |
+| `$sq->funnels->listStepVersions($hash, $stepId)` | `GET /funnels/{hash}/steps/{step_id}/versions` | List a step's versions |
+| `$sq->funnels->restoreStepVersion($hash, $stepId, $versionId)` | `POST /funnels/{hash}/steps/{step_id}/versions/{version_id}/restore` | Restore a step version |
+| `$sq->funnels->copyFromUrls($body)` | `POST /funnels/copy-from-urls` | Copy a funnel from page addresses |
+
 ### Images
 
 | Method | Endpoint | Description |
@@ -629,6 +653,27 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->webhooks->listLogs($query?)` | `GET /webhooks/logs` | List webhook delivery logs |
 | `$sq->webhooks->test($id)` | `POST /webhooks/{id}/test` | Send test webhook |
 | `$sq->webhooks->replayDelivery($id)` | `POST /webhooks/deliveries/{id}/replay` | Replay a webhook delivery |
+
+### Websites
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `$sq->websites->list($query?)` | `GET /websites` | List websites |
+| `$sq->websites->create($body)` | `POST /websites` | Create a website |
+| `$sq->websites->listTemplates()` | `GET /websites/templates` | List website templates |
+| `$sq->websites->listForms()` | `GET /websites/forms` | List forms to place on pages |
+| `$sq->websites->get($hash)` | `GET /websites/{hash}` | Get a website |
+| `$sq->websites->update($hash, $body)` | `PATCH /websites/{hash}` | Update a website |
+| `$sq->websites->delete($hash)` | `DELETE /websites/{hash}` | Delete a website |
+| `$sq->websites->getPreviewLink($hash)` | `GET /websites/{hash}/preview-link` | Get the website's preview links |
+| `$sq->websites->listPages($hash)` | `GET /websites/{hash}/pages` | List a website's pages |
+| `$sq->websites->createPage($hash, $body)` | `POST /websites/{hash}/pages` | Add a page |
+| `$sq->websites->reorderPages($hash, $body)` | `POST /websites/{hash}/pages/reorder` | Reorder pages |
+| `$sq->websites->getPage($hash, $pageId)` | `GET /websites/{hash}/pages/{page_id}` | Get a page |
+| `$sq->websites->updatePage($hash, $pageId, $body)` | `PATCH /websites/{hash}/pages/{page_id}` | Update a page |
+| `$sq->websites->deletePage($hash, $pageId)` | `DELETE /websites/{hash}/pages/{page_id}` | Delete a page |
+| `$sq->websites->setPageContent($hash, $pageId, $body)` | `PUT /websites/{hash}/pages/{page_id}/content` | Set a page's page |
+| `$sq->websites->setHomePage($hash, $pageId)` | `POST /websites/{hash}/pages/{page_id}/home` | Make a page the home page |
 
 ### WhatsApp
 

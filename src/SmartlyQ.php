@@ -26,6 +26,7 @@ use Smartlyq\Resources\CRMTagsResource;
 use Smartlyq\Resources\CRMTasksResource;
 use Smartlyq\Resources\MessagesResource;
 use Smartlyq\Resources\EditsResource;
+use Smartlyq\Resources\FunnelsResource;
 use Smartlyq\Resources\ImagesResource;
 use Smartlyq\Resources\JobsResource;
 use Smartlyq\Resources\LogsResource;
@@ -39,6 +40,7 @@ use Smartlyq\Resources\SocialResource;
 use Smartlyq\Resources\UrlsResource;
 use Smartlyq\Resources\VideosResource;
 use Smartlyq\Resources\WebhooksResource;
+use Smartlyq\Resources\WebsitesResource;
 use Smartlyq\Resources\WhatsAppResource;
 use Smartlyq\Resources\WorkspacesResource;
 
@@ -118,6 +120,9 @@ class SmartlyQ
     /** Edits endpoints. */
     public readonly EditsResource $edits;
 
+    /** Funnels endpoints. */
+    public readonly FunnelsResource $funnels;
+
     /** Images endpoints. */
     public readonly ImagesResource $images;
 
@@ -157,6 +162,9 @@ class SmartlyQ
     /** Webhooks endpoints. */
     public readonly WebhooksResource $webhooks;
 
+    /** Websites endpoints. */
+    public readonly WebsitesResource $websites;
+
     /** WhatsApp endpoints. */
     public readonly WhatsAppResource $whatsApp;
 
@@ -187,6 +195,7 @@ class SmartlyQ
         $this->cRMTasks = new CRMTasksResource($this->client);
         $this->messages = new MessagesResource($this->client);
         $this->edits = new EditsResource($this->client);
+        $this->funnels = new FunnelsResource($this->client);
         $this->images = new ImagesResource($this->client);
         $this->jobs = new JobsResource($this->client);
         $this->logs = new LogsResource($this->client);
@@ -200,6 +209,7 @@ class SmartlyQ
         $this->urls = new UrlsResource($this->client);
         $this->videos = new VideosResource($this->client);
         $this->webhooks = new WebhooksResource($this->client);
+        $this->websites = new WebsitesResource($this->client);
         $this->whatsApp = new WhatsAppResource($this->client);
         $this->workspaces = new WorkspacesResource($this->client);
     }

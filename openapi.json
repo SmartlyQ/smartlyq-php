@@ -149,6 +149,14 @@
     {
       "name": "Ads",
       "description": "Campaigns, ad sets, ads, audiences, pixels, lead forms, creatives, connected ad accounts, and diagnostics across Meta, Google, TikTok and LinkedIn Ads."
+    },
+    {
+      "name": "Funnels",
+      "description": "Build funnels and their steps from HTML (version 1: no publishing, products, domains, new forms or custom code)."
+    },
+    {
+      "name": "Websites",
+      "description": "Build websites and their pages from HTML (version 1: no publishing, domains, new forms or custom code)."
     }
   ],
   "paths": {
@@ -42257,6 +42265,2692 @@
             }
           }
         }
+      }
+    },
+    "/funnels": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "List funnels",
+        "operationId": "listFunnels",
+        "description": "The workspace's funnels. Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "draft or published.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Search by name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Funnels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Create a funnel",
+        "operationId": "createFunnel",
+        "description": "Creates a funnel, blank or from a template (GET /funnels/templates). Counts toward the plan's monthly funnels. Marked \"made through the API, not yet reviewed\" until someone opens it in the app. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `funnels:write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "template_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new funnel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The funnel: hash, name, slug, status, custom_domain, theme (colors, fonts), steps, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/templates": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "List funnel templates",
+        "operationId": "listFunnelTemplates",
+        "description": "Templates this workspace can start a funnel from. Requires scope `funnels:read`.",
+        "responses": {
+          "200": {
+            "description": "Templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      }
+    },
+    "/funnels/forms": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "List forms to place on steps",
+        "operationId": "listFunnelForms",
+        "description": "The workspace's existing forms. Place one in a page with <div data-sq-form=\"FORM_HASH\"></div>. New forms are not created through the API. Requires scope `funnels:read`.",
+        "responses": {
+          "200": {
+            "description": "Forms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      }
+    },
+    "/funnels/{hash}": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Get a funnel",
+        "operationId": "getFunnel",
+        "description": "One funnel with its steps and preview links. Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The funnel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The funnel: hash, name, slug, status, custom_domain, theme (colors, fonts), steps, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Update a funnel",
+        "operationId": "updateFunnel",
+        "description": "Name, slug and theme colours / fonts only. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "theme": {
+                    "type": "object",
+                    "description": "Colours and fonts only.",
+                    "properties": {
+                      "colors": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Theme colour name (primary, secondary, accent, text, muted, background, surface, border, success, warning, danger) to a hex colour such as #2563eb."
+                      },
+                      "fonts": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Google Fonts family names."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The funnel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The funnel: hash, name, slug, status, custom_domain, theme (colors, fonts), steps, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Delete a funnel",
+        "operationId": "deleteFunnel",
+        "description": "Deletes the funnel and its steps. Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/{hash}/preview-link": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Get the funnel's preview links",
+        "operationId": "getFunnelPreviewLink",
+        "description": "The lasting preview link of the funnel and of every step. Nothing is published. While the funnel has changes from the API that nobody has opened in the app, the preview shows a \"Preview - not published\" bar and its forms and checkout are switched off. Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preview links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "List a funnel's steps",
+        "operationId": "listFunnelSteps",
+        "description": "Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Add a step",
+        "operationId": "createFunnelStep",
+        "description": "Adds a step, optionally with its page in one go (html or url, see PUT .../content). Counts toward 60 page changes an hour per workspace. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "One of optin, sales, upsell, downsell, thank_you, webinar, calendar, vsl, order, application, custom."
+                  },
+                  "html": {
+                    "type": "string",
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new step, with report and notes when a page was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link).",
+                      "properties": {
+                        "report": {
+                          "type": "object",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps/reorder": {
+      "post": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Reorder steps",
+        "operationId": "reorderFunnelSteps",
+        "description": "Send every step id once, in the new order. Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "step_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "step_ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps/{step_id}": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Get a step",
+        "operationId": "getFunnelStep",
+        "description": "Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The step",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link)."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Update a step",
+        "operationId": "updateFunnelStep",
+        "description": "Title, slug, type and next_step_id (0 = the next one in order). To change the page itself, use PUT .../content. Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "next_step_id": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The step",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link)."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Delete a step",
+        "operationId": "deleteFunnelStep",
+        "description": "Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps/{step_id}/content": {
+      "put": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Set a step's page",
+        "operationId": "setFunnelStepContent",
+        "description": "Replaces the step's page with the HTML you send (or a copy of a public page). It becomes normal builder elements a person can edit; the previous version stays in the version history. Counts toward 60 page changes an hour per workspace. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "html": {
+                    "type": "string",
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The step with report and notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link).",
+                      "properties": {
+                        "report": {
+                          "type": "object",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/funnels/{hash}/stats": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Get funnel stats",
+        "operationId": "getFunnelStats",
+        "description": "Views, sign-ups and conversion per step. Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "last_7_days, last_30_days (default) or last_90_days.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "last_7_days",
+                "last_30_days",
+                "last_90_days"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps/{step_id}/versions": {
+      "get": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "List a step's versions",
+        "operationId": "listFunnelStepVersions",
+        "description": "Every saved version of the step (newest first, up to 50). Requires scope `funnels:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "funnels:read"
+        ]
+      }
+    },
+    "/funnels/{hash}/steps/{step_id}/versions/{version_id}/restore": {
+      "post": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Restore a step version",
+        "operationId": "restoreFunnelStepVersion",
+        "description": "Puts an earlier version of the step back (undo). Requires scope `funnels:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The funnel's hash (from GET /funnels).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "description": "The step id (from GET /funnels/{hash}/steps).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "description": "The version id from GET .../versions.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link)."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
+      }
+    },
+    "/websites": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "List websites",
+        "operationId": "listWebsites",
+        "description": "The workspace's websites. Requires scope `websites:read`.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "draft or published.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Search by name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Websites",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Create a website",
+        "operationId": "createWebsite",
+        "description": "Creates a website, blank or from a template (GET /websites/templates). Counts toward the plan's monthly websites. Marked \"made through the API, not yet reviewed\" until someone opens it in the app. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `websites:write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "template_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The website: hash, name, slug, status, custom_domain, theme (colors, fonts), pages, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/templates": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "List website templates",
+        "operationId": "listWebsiteTemplates",
+        "description": "Templates this workspace can start a website from. Requires scope `websites:read`.",
+        "responses": {
+          "200": {
+            "description": "Templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      }
+    },
+    "/websites/forms": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "List forms to place on pages",
+        "operationId": "listWebsiteForms",
+        "description": "The workspace's existing forms. Place one in a page with <div data-sq-form=\"FORM_HASH\"></div>. New forms are not created through the API. Requires scope `websites:read`.",
+        "responses": {
+          "200": {
+            "description": "Forms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      }
+    },
+    "/websites/{hash}": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Get a website",
+        "operationId": "getWebsite",
+        "description": "One website with its pages and preview links. Requires scope `websites:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The website: hash, name, slug, status, custom_domain, theme (colors, fonts), pages, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Update a website",
+        "operationId": "updateWebsite",
+        "description": "Name, slug and theme colours / fonts only. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "theme": {
+                    "type": "object",
+                    "description": "Colours and fonts only.",
+                    "properties": {
+                      "colors": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Theme colour name (primary, secondary, accent, text, muted, background, surface, border, success, warning, danger) to a hex colour such as #2563eb."
+                      },
+                      "fonts": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Google Fonts family names."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "The website: hash, name, slug, status, custom_domain, theme (colors, fonts), pages, preview_url, made_through_api, not_yet_reviewed."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Delete a website",
+        "operationId": "deleteWebsite",
+        "description": "Deletes the website and its pages. Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/{hash}/preview-link": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Get the website's preview links",
+        "operationId": "getWebsitePreviewLink",
+        "description": "The lasting preview link of the website and of every page. Nothing is published. While the website has changes from the API that nobody has opened in the app, the preview shows a \"Preview - not published\" bar. Requires scope `websites:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preview links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      }
+    },
+    "/websites/{hash}/pages": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "List a website's pages",
+        "operationId": "listWebsitePages",
+        "description": "Requires scope `websites:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Add a page",
+        "operationId": "createWebsitePage",
+        "description": "Adds a page, optionally with its page in one go (html or url, see PUT .../content). Counts toward 60 page changes an hour per workspace. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "html": {
+                    "type": "string",
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new page, with report and notes when a page was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link).",
+                      "properties": {
+                        "report": {
+                          "type": "object",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/{hash}/pages/reorder": {
+      "post": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Reorder pages",
+        "operationId": "reorderWebsitePages",
+        "description": "Send every page id once, in the new order. Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "page_ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/{hash}/pages/{page_id}": {
+      "get": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Get a page",
+        "operationId": "getWebsitePage",
+        "description": "Requires scope `websites:read`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "description": "The page id (from GET /websites/{hash}/pages).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link)."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Update a page",
+        "operationId": "updateWebsitePage",
+        "description": "Title and path. To change the page itself, use PUT .../content. Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "description": "The page id (from GET /websites/{hash}/pages).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link)."
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Delete a page",
+        "operationId": "deleteWebsitePage",
+        "description": "The home page cannot be deleted. Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "description": "The page id (from GET /websites/{hash}/pages).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/{hash}/pages/{page_id}/content": {
+      "put": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Set a page's page",
+        "operationId": "setWebsitePageContent",
+        "description": "Replaces the page's page with the HTML you send (or a copy of a public page). It becomes normal builder elements a person can edit; the previous version stays in the version history. Counts toward 60 page changes an hour per workspace. Version 1: nothing is published through the API, and products, domains, new forms and custom code are not available here (a person does those in the app). Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "description": "The page id (from GET /websites/{hash}/pages).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "html": {
+                    "type": "string",
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page with report and notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link).",
+                      "properties": {
+                        "report": {
+                          "type": "object",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/websites/{hash}/pages/{page_id}/home": {
+      "post": {
+        "tags": [
+          "Websites"
+        ],
+        "summary": "Make a page the home page",
+        "operationId": "setWebsiteHomePage",
+        "description": "Requires scope `websites:write`.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "The website's hash (from GET /websites).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "description": "The page id (from GET /websites/{hash}/pages).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "websites:write"
+        ]
+      }
+    },
+    "/funnels/copy-from-urls": {
+      "post": {
+        "tags": [
+          "Funnels"
+        ],
+        "summary": "Copy a funnel from page addresses",
+        "operationId": "copyFunnelFromUrls",
+        "description": "Creates a funnel with one step per address, in order (up to 15). Each step's type is guessed from its address and its page (checkout -> order; upsell, one time offer, special offer, bundle -> upsell; last chance, wait, before you go -> downsell; thank you, confirmation -> thank_you; the first page with an email form and no price -> optin, with a price or long copy -> sales, a video first -> vsl), with a confidence and the words that decided it: show these to the person and correct a wrong type with PATCH .../steps/{step_id}. Buttons are wired: a button to one of the copied addresses goes to that step; \"yes\" -> the next step (on an upsell followed by a downsell, past the downsell); \"no thanks\" on an upsell -> the following downsell, else the next step; on a downsell both -> the step after. Every page follows the same rules as PUT .../content: videos copied within the limits (3 a page, 1 GB each, 5 GB a day per workspace), forms left out, custom code removed, order steps without a product (needs_product). Each address counts as one page change and one page copy; both are checked before anything is created. Nothing is published. Requires scope `funnels:write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "urls"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Funnel name."
+                  },
+                  "urls": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 15,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Public page addresses in funnel order: the first page first, the thank-you page last."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new funnel and, per step, its guessed type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "funnel": {
+                          "type": "object"
+                        },
+                        "steps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "step_id": {
+                                "type": "integer"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "optin",
+                                  "sales",
+                                  "upsell",
+                                  "downsell",
+                                  "thank_you",
+                                  "webinar",
+                                  "calendar",
+                                  "vsl",
+                                  "order",
+                                  "application",
+                                  "custom"
+                                ]
+                              },
+                              "confidence": {
+                                "type": "number",
+                                "description": "0 to 1."
+                              },
+                              "reasons": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "The words that decided the type."
+                              },
+                              "buttons": {
+                                "type": "object",
+                                "description": "to_next, decline, to_copied_page, left_alone, decline_text_links (text links that read like a decline, to check in the builder)."
+                              },
+                              "needs_product": {
+                                "type": "boolean",
+                                "description": "An order step: attach the product and price in the app."
+                              },
+                              "preview_url": {
+                                "type": "string"
+                              },
+                              "report": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "not_copied": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "funnels:write"
+        ]
       }
     }
   },
