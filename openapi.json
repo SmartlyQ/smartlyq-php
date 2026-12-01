@@ -42884,11 +42884,11 @@
                   },
                   "html": {
                     "type": "string",
-                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out and custom code is removed. Link a button to a funnel step with href=\"step:SLUG\" (the step's slug) or href=\"step:next\" (the next step in order); a paragraph that is only a step link becomes a quiet button, e.g. <p><a href=\"step:downsell\">No thanks</a></p>; a step link inside a sentence, a heading or on an image keeps its words without the link. On a website, link a page with href=\"page:SLUG\" (its path without the /, e.g. page:about or page:about#team; page:home is the home page). Put an order form on a funnel checkout step with <div data-sq-order-form=\"two-step\"></div> (one-step, two-step or sectioned; any other value is placed as two-step and named in the notes): it is placed without a product; websites cannot take order forms. Create the steps or pages first, then write their pages. A link to a slug that does not exist is listed in unknown_links and is never kept as a link; a link where no link can go is counted in report.step_links_dead; step:next is the next step in the funnel's order and leads nowhere on the last step (the read-back says so)."
                   },
                   "url": {
                     "type": "string",
-                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 40 per page (as the app), 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
                   }
                 },
                 "required": [
@@ -42918,10 +42918,17 @@
                       "properties": {
                         "report": {
                           "type": "object",
-                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, orders_placed (order-form markers placed), order_forms_left_out (order-form markers on a website page), order_form_kind_unknown (order-form markers of an unknown kind, placed as two-step), step_links (step: and page: links that reach their step or page), step_links_unknown (see unknown_links), step_links_unlinked (step links in running text, headings or images, kept as words), order_form_markers_ignored (order-form markers inside a list or table, taken out), step_links_dead (step: or page: links where no link can go, now leading nowhere), product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
                           "additionalProperties": {
                             "type": "integer"
                           }
+                        },
+                        "iframes_removed_hosts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The sites of embedded frames that were removed (at most 10, each once); empty when none. Tell the person; they can add those embeds in the builder."
                         },
                         "notes": {
                           "type": "array",
@@ -42929,6 +42936,63 @@
                             "type": "string"
                           },
                           "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        },
+                        "unknown_links": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "step: and page: links that named a step or page this funnel or website does not have, with their words, e.g. step:upsel (\"Yes\"). That button was left out and that text link kept only its words: fix the slug and send the page again."
+                        },
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
                         }
                       }
                     },
@@ -43051,7 +43115,7 @@
         ],
         "summary": "Get a step",
         "operationId": "getFunnelStep",
-        "description": "Requires scope `funnels:read`.",
+        "description": "One step and what is on its page, so an agent never needs a browser: every button and where it goes, the order forms, the forms placed and needs_product. Requires scope `funnels:read`.",
         "parameters": [
           {
             "name": "hash",
@@ -43088,7 +43152,59 @@
                     },
                     "data": {
                       "type": "object",
-                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link)."
+                      "description": "A step: id, title, slug, type, position, next_step_id and preview_url (the lasting preview link), seo_title and seo_description, and the page read back.",
+                      "properties": {
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
+                        }
+                      }
                     },
                     "meta": {
                       "$ref": "#/components/schemas/RequestMeta"
@@ -43313,11 +43429,11 @@
                 "properties": {
                   "html": {
                     "type": "string",
-                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out and custom code is removed. Link a button to a funnel step with href=\"step:SLUG\" (the step's slug) or href=\"step:next\" (the next step in order); a paragraph that is only a step link becomes a quiet button, e.g. <p><a href=\"step:downsell\">No thanks</a></p>; a step link inside a sentence, a heading or on an image keeps its words without the link. On a website, link a page with href=\"page:SLUG\" (its path without the /, e.g. page:about or page:about#team; page:home is the home page). Put an order form on a funnel checkout step with <div data-sq-order-form=\"two-step\"></div> (one-step, two-step or sectioned; any other value is placed as two-step and named in the notes): it is placed without a product; websites cannot take order forms. Create the steps or pages first, then write their pages. A link to a slug that does not exist is listed in unknown_links and is never kept as a link; a link where no link can go is counted in report.step_links_dead; step:next is the next step in the funnel's order and leads nowhere on the last step (the read-back says so)."
                   },
                   "url": {
                     "type": "string",
-                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 40 per page (as the app), 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
                   }
                 }
               }
@@ -43344,10 +43460,17 @@
                       "properties": {
                         "report": {
                           "type": "object",
-                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, orders_placed (order-form markers placed), order_forms_left_out (order-form markers on a website page), order_form_kind_unknown (order-form markers of an unknown kind, placed as two-step), step_links (step: and page: links that reach their step or page), step_links_unknown (see unknown_links), step_links_unlinked (step links in running text, headings or images, kept as words), order_form_markers_ignored (order-form markers inside a list or table, taken out), step_links_dead (step: or page: links where no link can go, now leading nowhere), product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
                           "additionalProperties": {
                             "type": "integer"
                           }
+                        },
+                        "iframes_removed_hosts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The sites of embedded frames that were removed (at most 10, each once); empty when none. Tell the person; they can add those embeds in the builder."
                         },
                         "notes": {
                           "type": "array",
@@ -43355,6 +43478,63 @@
                             "type": "string"
                           },
                           "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        },
+                        "unknown_links": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "step: and page: links that named a step or page this funnel or website does not have, with their words, e.g. step:upsel (\"Yes\"). That button was left out and that text link kept only its words: fix the slug and send the page again."
+                        },
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
                         }
                       }
                     },
@@ -44222,11 +44402,11 @@
                   },
                   "html": {
                     "type": "string",
-                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out and custom code is removed. Link a button to a funnel step with href=\"step:SLUG\" (the step's slug) or href=\"step:next\" (the next step in order); a paragraph that is only a step link becomes a quiet button, e.g. <p><a href=\"step:downsell\">No thanks</a></p>; a step link inside a sentence, a heading or on an image keeps its words without the link. On a website, link a page with href=\"page:SLUG\" (its path without the /, e.g. page:about or page:about#team; page:home is the home page). Put an order form on a funnel checkout step with <div data-sq-order-form=\"two-step\"></div> (one-step, two-step or sectioned; any other value is placed as two-step and named in the notes): it is placed without a product; websites cannot take order forms. Create the steps or pages first, then write their pages. A link to a slug that does not exist is listed in unknown_links and is never kept as a link; a link where no link can go is counted in report.step_links_dead; step:next is the next step in the funnel's order and leads nowhere on the last step (the read-back says so)."
                   },
                   "url": {
                     "type": "string",
-                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 40 per page (as the app), 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
                   }
                 },
                 "required": [
@@ -44256,10 +44436,17 @@
                       "properties": {
                         "report": {
                           "type": "object",
-                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, orders_placed (order-form markers placed), order_forms_left_out (order-form markers on a website page), order_form_kind_unknown (order-form markers of an unknown kind, placed as two-step), step_links (step: and page: links that reach their step or page), step_links_unknown (see unknown_links), step_links_unlinked (step links in running text, headings or images, kept as words), order_form_markers_ignored (order-form markers inside a list or table, taken out), step_links_dead (step: or page: links where no link can go, now leading nowhere), product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
                           "additionalProperties": {
                             "type": "integer"
                           }
+                        },
+                        "iframes_removed_hosts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The sites of embedded frames that were removed (at most 10, each once); empty when none. Tell the person; they can add those embeds in the builder."
                         },
                         "notes": {
                           "type": "array",
@@ -44267,6 +44454,63 @@
                             "type": "string"
                           },
                           "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        },
+                        "unknown_links": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "step: and page: links that named a step or page this funnel or website does not have, with their words, e.g. step:upsel (\"Yes\"). That button was left out and that text link kept only its words: fix the slug and send the page again."
+                        },
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
                         }
                       }
                     },
@@ -44389,7 +44633,7 @@
         ],
         "summary": "Get a page",
         "operationId": "getWebsitePage",
-        "description": "Requires scope `websites:read`.",
+        "description": "One page and what is on its page, so an agent never needs a browser: every button and where it goes, the order forms, the forms placed and needs_product. Requires scope `websites:read`.",
         "parameters": [
           {
             "name": "hash",
@@ -44426,7 +44670,59 @@
                     },
                     "data": {
                       "type": "object",
-                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link)."
+                      "description": "A page: id, title, path, is_home, position and preview_url (the lasting preview link), seo_title and seo_description, and the page read back.",
+                      "properties": {
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
+                        }
+                      }
                     },
                     "meta": {
                       "$ref": "#/components/schemas/RequestMeta"
@@ -44645,11 +44941,11 @@
                 "properties": {
                   "html": {
                     "type": "string",
-                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out, custom code is removed, and order forms stay without a product."
+                    "description": "The full page: HTML with its CSS in <style> tags (up to 2 MB). It becomes normal builder elements. Place an EXISTING form with <div data-sq-form=\"FORM_HASH\"></div> (hashes from GET /funnels/forms). A <form> in the HTML is left out and custom code is removed. Link a button to a funnel step with href=\"step:SLUG\" (the step's slug) or href=\"step:next\" (the next step in order); a paragraph that is only a step link becomes a quiet button, e.g. <p><a href=\"step:downsell\">No thanks</a></p>; a step link inside a sentence, a heading or on an image keeps its words without the link. On a website, link a page with href=\"page:SLUG\" (its path without the /, e.g. page:about or page:about#team; page:home is the home page). Put an order form on a funnel checkout step with <div data-sq-order-form=\"two-step\"></div> (one-step, two-step or sectioned; any other value is placed as two-step and named in the notes): it is placed without a product; websites cannot take order forms. Create the steps or pages first, then write their pages. A link to a slug that does not exist is listed in unknown_links and is never kept as a link; a link where no link can go is counted in report.step_links_dead; step:next is the next step in the funnel's order and leads nowhere on the last step (the read-back says so)."
                   },
                   "url": {
                     "type": "string",
-                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 3 per page, 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
+                    "description": "Instead of html: a public https page to copy (20 copies a day per workspace). Its images are copied to our storage. mp4 and webm video files are copied too: at most 40 per page (as the app), 1 GB each and 5 GB per workspace per day; players (YouTube, Vimeo, Wistia, Loom) stay players. A video over a limit stays on its source address and the report counts it (videos_not_copied_per_page_cap, _daily_cap, _too_large, _time_budget)."
                   }
                 }
               }
@@ -44676,10 +44972,17 @@
                       "properties": {
                         "report": {
                           "type": "object",
-                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
+                          "description": "What the conversion did: element counts, plus forms_placed, forms_left_out, custom_code_removed, embeds_removed, iframes_removed (frames from sites that are not allowed), order_forms, orders_placed (order-form markers placed), order_forms_left_out (order-form markers on a website page), order_form_kind_unknown (order-form markers of an unknown kind, placed as two-step), step_links (step: and page: links that reach their step or page), step_links_unknown (see unknown_links), step_links_unlinked (step links in running text, headings or images, kept as words), order_form_markers_ignored (order-form markers inside a list or table, taken out), step_links_dead (step: or page: links where no link can go, now leading nowhere), product_links_removed, videos_copied, video_bytes_copied and videos_not_copied_per_page_cap / _daily_cap / _too_large / _time_budget (tell the person about videos left on their source). The answer's video_limits gives the limits.",
                           "additionalProperties": {
                             "type": "integer"
                           }
+                        },
+                        "iframes_removed_hosts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The sites of embedded frames that were removed (at most 10, each once); empty when none. Tell the person; they can add those embeds in the builder."
                         },
                         "notes": {
                           "type": "array",
@@ -44687,6 +44990,63 @@
                             "type": "string"
                           },
                           "description": "Plain-language notes for the person: forms left out, order forms that need a product, that nothing is published."
+                        },
+                        "unknown_links": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "step: and page: links that named a step or page this funnel or website does not have, with their words, e.g. step:upsel (\"Yes\"). That button was left out and that text link kept only its words: fix the slug and send the page again."
+                        },
+                        "buttons": {
+                          "type": "array",
+                          "description": "Every button on the page in page order (at most 50): its label and goes_to, in the words links are written with - step:SLUG, step:next, page:SLUG, an address, popup, \"one-click upsell, then ...\", or nothing (a button that leads nowhere). Check these instead of opening the page.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "goes_to": {
+                                "type": "string"
+                              },
+                              "step_id": {
+                                "type": "integer",
+                                "description": "The step a step:SLUG button opens."
+                              }
+                            }
+                          }
+                        },
+                        "order_forms": {
+                          "type": "array",
+                          "description": "The order forms on the page: type and whether a product is attached.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "one-step",
+                                  "two-step",
+                                  "sectioned"
+                                ]
+                              },
+                              "has_product": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "forms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Hashes of the existing forms placed on the page."
+                        },
+                        "needs_product": {
+                          "type": "boolean",
+                          "description": "True when an order form or a one-click upsell button has no product yet: a person attaches it in the app (Products tab)."
                         }
                       }
                     },
@@ -44794,7 +45154,7 @@
         ],
         "summary": "Copy a funnel from page addresses",
         "operationId": "copyFunnelFromUrls",
-        "description": "Creates a funnel with one step per address, in order (up to 15). Each step's type is guessed from its address and its page (checkout -> order; upsell, one time offer, special offer, bundle -> upsell; last chance, wait, before you go -> downsell; thank you, confirmation -> thank_you; the first page with an email form and no price -> optin, with a price or long copy -> sales, a video first -> vsl), with a confidence and the words that decided it: show these to the person and correct a wrong type with PATCH .../steps/{step_id}. Buttons are wired: a button to one of the copied addresses goes to that step; \"yes\" -> the next step (on an upsell followed by a downsell, past the downsell); \"no thanks\" on an upsell -> the following downsell, else the next step; on a downsell both -> the step after. Every page follows the same rules as PUT .../content: videos copied within the limits (3 a page, 1 GB each, 5 GB a day per workspace), forms left out, custom code removed, order steps without a product (needs_product). Each address counts as one page change and one page copy; both are checked before anything is created. Nothing is published. Requires scope `funnels:write`.",
+        "description": "Creates a funnel with one step per address, in order (up to 15). Each step's type is guessed from its address and its page (checkout -> order; upsell, one time offer, special offer, bundle -> upsell; last chance, wait, before you go -> downsell; thank you, confirmation -> thank_you; the first page with an email form and no price -> optin, with a price or long copy -> sales, a video first -> vsl), with a confidence and the words that decided it: show these to the person and correct a wrong type with PATCH .../steps/{step_id}. Buttons are wired: a button to one of the copied addresses goes to that step; \"yes\" -> the next step (on an upsell followed by a downsell, past the downsell); \"no thanks\" on an upsell -> the following downsell, else the next step; on a downsell both -> the step after. Every page follows the same rules as PUT .../content: videos copied within the limits (40 a page, 1 GB each, 5 GB a day per workspace), forms left out, custom code removed, order steps without a product (needs_product). Each address counts as one page change and one page copy; both are checked before anything is created. Numbered addresses count (upsell2 is an upsell) and Greek wording is understood (Τελευταία ευκαιρία, Ευχαριστούμε, Όχι ευχαριστώ...). On an upsell or downsell, a button that opens the page's own checkout (an in-page link such as #popup_checkout_...) or points elsewhere on the copied site is its \"yes\". The request has about 100 seconds: every page keeps a few seconds for the pages after it, a page short of time keeps its videos on their source, and pages that do not fit are listed in not_copied with the reason \"time ran out\" - add each one with add_funnel_step (url), one call per page; pages listed as \"could not be read\" (blocked, missing, fetch error) would fail again, so do not retry them - tell the person. Nothing is published. Requires scope `funnels:write`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -44887,7 +45247,7 @@
                               },
                               "buttons": {
                                 "type": "object",
-                                "description": "to_next, decline, to_copied_page, left_alone, decline_text_links (text links that read like a decline, to check in the builder)."
+                                "description": "to_next, decline, to_copied_page, to_order_form (on a page with an order form, buy buttons scroll to that form instead of skipping payment), kept (buttons the importer already set: a one-click upsell, a step, a popup), left_alone, decline_text_links (text links that read like a decline, to check in the builder)."
                               },
                               "needs_product": {
                                 "type": "boolean",
@@ -44901,6 +45261,13 @@
                                 "additionalProperties": {
                                   "type": "integer"
                                 }
+                              },
+                              "iframes_removed_hosts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Sites of embedded frames removed from this step (at most 10)."
                               }
                             }
                           }
