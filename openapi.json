@@ -25112,7 +25112,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (max 2MB). Requires scope `social:write`.",
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). Requires scope `social:write`.",
         "parameters": [
           {
             "name": "post_id",
@@ -25150,7 +25150,8 @@
                   },
                   "thumbnail_url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "Public URL of a JPEG or PNG, up to 50 MB. When YouTube refuses it (e.g. the channel is not phone-verified) the call answers 422 PLATFORM_ERROR with YouTube's reason."
                   }
                 }
               },
