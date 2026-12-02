@@ -9366,7 +9366,7 @@
     "/videos/viral-thumbnail": {
       "post": {
         "summary": "Generate a viral thumbnail",
-        "description": "Generates a viral, click-optimized thumbnail from a video title (optionally guided by a reference image) and returns a hosted `image_url`. Billed per request; refunded on failure. Requires scope `videos:write`.",
+        "description": "Generates a viral, click-optimized thumbnail (for example a YouTube thumbnail) and returns a hosted JPEG `image_url`, also saved to the media library (`media_id`). Three ways: from the title alone; with your own idea for the picture (`concept`); or from your photo or a frame of the video (`image_url`, with `image_is_video_frame: true` for a frame so the person is kept and the frame's subtitles are left out). Sizes: 16:9 is 1536x864, 9:16 is 864x1536, 1:1 is 1024x1024. Every input is checked before you are charged. Billed per request; refunded on failure. Requires scope `videos:write`.",
         "operationId": "generateViralThumbnail",
         "tags": [
           "Videos"
@@ -9383,20 +9383,31 @@
                 "properties": {
                   "title": {
                     "type": "string",
-                    "description": "Video title (1-300 chars)."
+                    "description": "Video title (1-300 chars). Drives the headline written on the thumbnail."
                   },
                   "aspect_ratio": {
                     "type": "string",
                     "enum": [
                       "16:9",
-                      "9:16"
+                      "9:16",
+                      "1:1"
                     ],
                     "default": "16:9",
-                    "description": "16:9 (YouTube) or 9:16 (Shorts/Reels/TikTok)."
+                    "description": "16:9 (YouTube), 9:16 (Shorts/Reels/TikTok) or 1:1 (square)."
+                  },
+                  "concept": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "Optional: your idea for the picture, as a description (not text to print), e.g. \"me pointing at a laptop on fire, shocked face\"."
                   },
                   "image_url": {
                     "type": "string",
-                    "description": "Optional https reference image whose subject is preserved."
+                    "description": "Optional public https image whose subject is kept: your photo, or a frame of the video."
+                  },
+                  "image_is_video_frame": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Set true when `image_url` is a frame of the video itself: the person is kept exactly as they look and any subtitles or text in the frame are left out. Needs `image_url`."
                   }
                 }
               }
@@ -9423,6 +9434,10 @@
                         "image_url": {
                           "type": "string",
                           "example": "https://cdn.smartlyq.com/thumbnails/thumb-8f21c04a.png"
+                        },
+                        "media_id": {
+                          "type": "string",
+                          "description": "The thumbnail's media library item."
                         }
                       }
                     },
