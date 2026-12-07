@@ -72,6 +72,18 @@ jobs:
             echo "has_changes=false" >> $GITHUB_OUTPUT
           fi
 
+      # This job pushes with the workflow token, and a push made with that token
+      # does not start the Secret scan workflow. So the regenerated files are
+      # scanned here, before the commit: a key in the fetched spec stops the
+      # release instead of being published.
+      - name: Secret scan of the regenerated files
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --staged --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --redact --no-banner --verbose .
+
       - name: Bump version and commit
         if: steps.changes.outputs.has_changes == 'true'
         run: |

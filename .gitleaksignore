@@ -1,0 +1,3 @@
+# 2026-10-07: openapi.json carried a made-up webhook_secret example (whsec_ + random
+# characters), never a real secret; masked to whsec_******** in the docs spec the same day.
+47041d5306ee07739b987e5fadb3c1843310188c:openapi.json:generic-api-key:9659
