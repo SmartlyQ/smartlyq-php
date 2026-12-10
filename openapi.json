@@ -47922,26 +47922,30 @@
             "properties": {
               "balance": {
                 "type": "string",
-                "description": "Total available balance",
+                "description": "Total available balance, in US dollars",
                 "example": "100.0000"
               },
               "purchased_balance": {
                 "type": "string",
-                "description": "Credits purchased via top-up",
+                "description": "The part you bought with top-ups, in US dollars. It does not expire.",
                 "example": "50.0000"
               },
               "monthly_balance": {
                 "type": "string",
-                "description": "Credits from subscription plan",
+                "description": "The part that comes with the plan this month, in US dollars",
                 "example": "50.0000"
               },
               "monthly_reset_at": {
-                "type": "string",
+                "type": [
+                "string",
+                "null"
+              ],
                 "format": "date-time",
-                "description": "When monthly credits reset"
+                "description": "When the monthly balance renews next (UTC). Null when there is no renewal ahead, for example on a plan without monthly API credits."
               },
               "currency": {
                 "type": "string",
+                "description": "Always USD: the API wallet is in US dollars.",
                 "example": "USD"
               }
             }
