@@ -28484,11 +28484,160 @@
         ]
       }
     },
+    "/media/upload-links": {
+      "post": {
+        "summary": "Create an upload link",
+        "operationId": "createMediaUploadLink",
+        "tags": [
+          "Media"
+        ],
+        "description": "Gives the address of a page where a person drops images and videos from their computer into this workspace's media library. Made for AI assistants, which cannot read files on the person's computer: show them the `url`, wait until they say they are done, then read `GET /media/upload-links/{id}`.\n\nThe link opens without signing in, so give it only to the person it is for. It works for 30 minutes and up to 20 files: images up to 100 MB, videos (MP4, MOV, WebM) up to 1 GB. Files count towards the workspace's storage. Requires scope `media:write`.",
+        "responses": {
+          "201": {
+            "description": "Link created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5"
+                        },
+                        "url": {
+                          "type": "string",
+                          "example": "https://api.smartlyq.com/upload/4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5",
+                          "description": "Show this to the person."
+                        },
+                        "expires_at": {
+                          "type": "string",
+                          "example": "2026-12-14T12:30:00Z"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-scopes": [
+          "media:write"
+        ]
+      }
+    },
+    "/media/upload-links/{id}": {
+      "get": {
+        "summary": "Get the files of an upload link",
+        "operationId": "getMediaUploadLink",
+        "tags": [
+          "Media"
+        ],
+        "description": "The files uploaded through the link so far. Use a `media_id` in an ads call (`POST /ads/ad-sets/{id}/ads`, `PATCH /ads/ads/{id}`, `POST /ads/media`) and a `url` wherever a media address is taken, for example `media_urls` of a social post. `open` is false once the link has expired; the list can be read for a day. Requires scope `media:read`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `id` of the link"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5"
+                        },
+                        "open": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "expires_at": {
+                          "type": "string",
+                          "example": "2026-12-14T12:30:00Z"
+                        },
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "media_id": {
+                                "type": "string",
+                                "example": "b1946ac92f3c4a0e9a540c7d1f6f2a11"
+                              },
+                              "type": {
+                                "type": "string",
+                                "example": "video",
+                                "enum": [
+                                  "image",
+                                  "video"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "lamp.mp4"
+                              },
+                              "url": {
+                                "type": "string",
+                                "example": "https://example.com/lamp.mp4"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "media:read"
+        ]
+      }
+    },
     "/media/upload-direct": {
       "post": {
         "summary": "Upload a file directly",
         "operationId": "uploadMediaDirect",
-        "description": "Upload a file in one multipart/form-data request - no presign step. The file is stored and recorded in your media library, and the response is the same shape as GET /media/{id}. The file type is detected from the bytes (not the declared Content-Type); max 200MB (upload larger media by URL). Requires `media:write`.",
+        "description": "Upload a file in one multipart/form-data request - no presign step. The file is stored and recorded in your media library, and the response is the same shape as GET /media/{id}. The file type is detected from the bytes (not the declared Content-Type); max 200MB (for a larger video use `POST /media/upload-links`). Requires `media:write`.",
         "tags": [
           "Media"
         ],
@@ -34428,7 +34577,8 @@
                       },
                       "video_url": {
                         "type": "string",
-                        "example": "https://example.com/creative.mp4"
+                        "example": "https://example.com/creative.mp4",
+                        "description": "Public address of the video file itself. With `image_url` next to it, that image is the cover; without one, Meta's own is used. If Meta needs more time for a long video, nothing is created and the answer says so: save it first with `POST /ads/media`, then send its `media_id`."
                       },
                       "format": {
                         "type": "string",
@@ -34465,6 +34615,11 @@
                         "type": "string",
                         "example": "LEARN_MORE",
                         "description": "Standard link CTAs, or MESSAGE_PAGE (pairs with settings.destination_type=messenger) or CALL_NOW (pairs with settings.phone_number)."
+                      },
+                      "media_id": {
+                        "type": "string",
+                        "example": "meta_vid:1234567890",
+                        "description": "Meta only - a file you already have, instead of `image_url` or `video_url`: an id from `GET /media` or `GET /ads/media`."
                       }
                     },
                     "additionalProperties": true
@@ -35897,7 +36052,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Creates new ads in an existing Meta ad set: up to 10 per call, each with its own image, texts, button and link. Texts, `cta` and `destination_url` sent at the top level apply to every ad that does not send its own. The ads are **paused** unless you send `status: ACTIVE`.\n\nThe answer is `202` with a `launch_id`: the ads are created in the background, usually within a minute. Read `GET /ads/launches/{id}` until `finished` is true to see each ad, or why it failed. Do not repeat the call while a launch is running: every call creates new ads.\n\nAd sets made by boosting a post cannot take new ads. Get the ad set `id` from `GET /ads/ad-sets`. Requires scope `ads:write`.",
+        "description": "Creates new ads in an existing Meta ad set: up to 10 per call, each with its own image, video or carousel, texts, button and link. Texts, `cta` and `destination_url` sent at the top level apply to every ad that does not send its own. The ads are **paused** unless you send `status: ACTIVE`.\n\nThe answer is `202` with a `launch_id`: the ads are created in the background, usually within a minute; a video takes longer, until Meta has processed it. Read `GET /ads/launches/{id}` until `finished` is true to see each ad, or why it failed. Do not repeat the call while a launch is running: every call creates new ads. To change an ad that exists, for example to give it a story version, use `PATCH /ads/ads/{id}` instead.\n\nAd sets made by boosting a post cannot take new ads. Get the ad set `id` from `GET /ads/ad-sets`. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
@@ -35998,22 +36153,108 @@
                         "image_url": {
                           "type": "string",
                           "example": "https://example.com/lamp.jpg",
-                          "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send this or `media_id`."
+                          "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send one of `image_url`, `video_url` or `media_id`."
+                        },
+                        "video_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp.mp4",
+                          "description": "Public address of the video file itself (MP4 or MOV). Pages of video sites and file-sharing links do not work."
                         },
                         "media_id": {
                           "type": "string",
-                          "example": "b1946ac9-2f3c-4a0e-9a54-0c7d1f6f2a11",
-                          "description": "An image or video from `GET /media`, instead of `image_url`. Videos work only this way."
+                          "example": "meta_img:0123456789abcdef0123456789abcdef",
+                          "description": "A file you already have: an id from `GET /media` (this workspace) or `GET /ads/media` (the ad account's Meta library)."
+                        },
+                        "cover_image_url": {
+                          "type": "string",
+                          "example": "https://example.com/cover.jpg",
+                          "description": "Cover of a video. Without one, Meta's own is used."
+                        },
+                        "cover_media_id": {
+                          "type": "string",
+                          "example": "meta_img:0123456789abcdef0123456789abcdef",
+                          "description": "Cover of a video from `GET /ads/media`, instead of `cover_image_url`."
                         },
                         "story_image_url": {
                           "type": "string",
                           "example": "https://example.com/lamp-story.jpg",
-                          "description": "Optional second image (9:16) for Facebook and Instagram stories. The first one is then used in the feeds."
+                          "description": "Optional second version (9:16) for Facebook and Instagram stories. The first file is then used in the feeds. Both must be images or both videos."
+                        },
+                        "story_video_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp-story.mp4",
+                          "description": "The story version as a video address."
                         },
                         "story_media_id": {
                           "type": "string",
-                          "example": "",
-                          "description": "The story file from `GET /media`, instead of `story_image_url`. It must be the same kind (image or video) as the first file."
+                          "example": "meta_img:0123456789abcdef0123456789abcdef",
+                          "description": "The story version by its id."
+                        },
+                        "cards": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 10,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "image_url": {
+                                "type": "string",
+                                "example": "https://example.com/lamp.jpg",
+                                "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send one of `image_url`, `video_url` or `media_id`."
+                              },
+                              "video_url": {
+                                "type": "string",
+                                "example": "https://example.com/lamp.mp4",
+                                "description": "Public address of the video file itself (MP4 or MOV). Pages of video sites and file-sharing links do not work."
+                              },
+                              "media_id": {
+                                "type": "string",
+                                "example": "meta_img:0123456789abcdef0123456789abcdef",
+                                "description": "A file you already have: an id from `GET /media` (this workspace) or `GET /ads/media` (the ad account's Meta library)."
+                              },
+                              "cover_image_url": {
+                                "type": "string",
+                                "example": "https://example.com/cover.jpg",
+                                "description": "Cover of a video. Without one, Meta's own is used."
+                              },
+                              "cover_media_id": {
+                                "type": "string",
+                                "example": "meta_img:0123456789abcdef0123456789abcdef",
+                                "description": "Cover of a video from `GET /ads/media`, instead of `cover_image_url`."
+                              },
+                              "headline": {
+                                "type": "string",
+                                "example": "Blue"
+                              },
+                              "description": {
+                                "type": "string",
+                                "example": "$29"
+                              },
+                              "cta": {
+                                "type": "string",
+                                "example": "SHOP_NOW",
+                                "enum": [
+                                  "LEARN_MORE",
+                                  "SHOP_NOW",
+                                  "SIGN_UP",
+                                  "BOOK_NOW",
+                                  "CONTACT_US",
+                                  "DOWNLOAD",
+                                  "GET_OFFER",
+                                  "SUBSCRIBE",
+                                  "ORDER_NOW",
+                                  "APPLY_NOW",
+                                  "GET_QUOTE",
+                                  "WATCH_MORE"
+                                ]
+                              },
+                              "destination_url": {
+                                "type": "string",
+                                "example": "https://example.com/lamps/blue"
+                              }
+                            }
+                          },
+                          "description": "Makes the ad a carousel of 2 to 10 cards, images and videos mixed. Each card takes its own file, headline, description, button and link; what a card leaves out comes from the ad. The primary text belongs to the ad."
                         },
                         "primary_text": {
                           "type": "string",
@@ -36026,6 +36267,42 @@
                         "description": {
                           "type": "string",
                           "example": "Free delivery"
+                        },
+                        "primary_texts": {
+                          "type": "array",
+                          "maxItems": 5,
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "A lamp for every desk.",
+                            "Light that follows you."
+                          ],
+                          "description": "Several texts for Meta to test, up to 5. Single image ads only; other ads use the first."
+                        },
+                        "headlines": {
+                          "type": "array",
+                          "maxItems": 5,
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "The blue desk lamp",
+                            "Desk lamps from $29"
+                          ],
+                          "description": "Several headlines, up to 5. Single image ads only; other ads use the first."
+                        },
+                        "descriptions": {
+                          "type": "array",
+                          "maxItems": 5,
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "Free delivery",
+                            "2 year warranty"
+                          ],
+                          "description": "Several descriptions, up to 5. Single image ads only; other ads use the first."
                         },
                         "cta": {
                           "type": "string",
@@ -36051,6 +36328,42 @@
                         }
                       }
                     }
+                  },
+                  "primary_texts": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "A lamp for every desk.",
+                      "Light that follows you."
+                    ],
+                    "description": "Several texts for Meta to test, up to 5. Single image ads only; other ads use the first."
+                  },
+                  "headlines": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "The blue desk lamp",
+                      "Desk lamps from $29"
+                    ],
+                    "description": "Several headlines, up to 5. Single image ads only; other ads use the first."
+                  },
+                  "descriptions": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "Free delivery",
+                      "2 year warranty"
+                    ],
+                    "description": "Several descriptions, up to 5. Single image ads only; other ads use the first."
                   }
                 }
               }
@@ -36089,6 +36402,13 @@
                         "ads_status": {
                           "type": "string",
                           "example": "paused"
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "For example, that only the first headline is used because the ad has a story version."
                         }
                       }
                     },
@@ -36119,7 +36439,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "What happened to each ad of a `POST /ads/ad-sets/{id}/ads` call. When Meta's rate limit is reached the launch waits and continues by itself; `message` says so. An ad's `id` is the one `POST /ads/ads/{id}/resume` takes; it can stay `null` for a minute or two after the ad is created, until the ad account is synced. Requires scope `ads:read`.",
+        "description": "What happened to each ad of a `POST /ads/ad-sets/{id}/ads` or `PATCH /ads/ads/{id}` call. When Meta's rate limit is reached or Meta is still processing a video, the launch waits and continues by itself; `message` says so. An ad's `id` is the one `POST /ads/ads/{id}/resume` takes; it can stay `null` for a minute or two after the ad is created, until the ad account is synced. Requires scope `ads:read`.",
         "parameters": [
           {
             "name": "id",
@@ -36203,6 +36523,7 @@
                                 "enum": [
                                   "pending",
                                   "created",
+                                  "updated",
                                   "failed",
                                   "skipped"
                                 ]
@@ -36494,6 +36815,243 @@
         ]
       }
     },
+    "/ads/media": {
+      "get": {
+        "summary": "List the Meta media library",
+        "operationId": "listAdMedia",
+        "tags": [
+          "Ads"
+        ],
+        "description": "Images or videos in the ad account's own Meta library (Ads Manager > Media library), newest first as Meta lists them. Use a `media_id` in any ads call. Preview addresses come from Meta and expire. Requires scope `ads:read`.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ],
+              "default": "image"
+            }
+          },
+          {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "From `GET /ads/accounts`. The default Meta ad account when not sent."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `after` of the previous page."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ad_account_id": {
+                          "type": "string",
+                          "example": "act_123456789"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "media_id": {
+                                "type": "string",
+                                "example": "meta_vid:1234567890"
+                              },
+                              "type": {
+                                "type": "string",
+                                "example": "video",
+                                "enum": [
+                                  "image",
+                                  "video"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Lamp film"
+                              },
+                              "seconds": {
+                                "type": "integer",
+                                "example": 15,
+                                "description": "Videos only."
+                              },
+                              "width": {
+                                "type": "integer",
+                                "example": 1080,
+                                "description": "Images only."
+                              },
+                              "height": {
+                                "type": "integer",
+                                "example": 1080,
+                                "description": "Images only."
+                              },
+                              "preview_url": {
+                                "type": "string",
+                                "example": "https://scontent.example/preview.jpg"
+                              },
+                              "created_time": {
+                                "type": "string",
+                                "example": "2026-12-14T10:00:00+0000"
+                              }
+                            }
+                          }
+                        },
+                        "after": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": null,
+                          "description": "Null on the last page."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "ads:read"
+        ]
+      },
+      "post": {
+        "summary": "Save to the Meta media library",
+        "operationId": "uploadAdMedia",
+        "tags": [
+          "Ads"
+        ],
+        "description": "Saves one image or video in the ad account's Meta library, from a public address or from this workspace's media library, so it can be used in several ads. Nothing is advertised. Meta processes a new video for a while; an ads call that uses it waits by itself. Requires scope `ads:write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp.jpg",
+                    "description": "Send one of `image_url`, `video_url` or `media_id`."
+                  },
+                  "video_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp.mp4",
+                    "description": "Public address of the video file itself."
+                  },
+                  "media_id": {
+                    "type": "string",
+                    "example": "b1946ac92f3c4a0e9a540c7d1f6f2a11",
+                    "description": "A file from `GET /media`."
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Lamp film",
+                    "description": "Name in the library. Videos only."
+                  },
+                  "ad_account_id": {
+                    "type": "string",
+                    "example": "act_123456789",
+                    "description": "The default Meta ad account when not sent."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "media_id": {
+                          "type": "string",
+                          "example": "meta_vid:1234567890"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "video",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
+                        "ad_account_id": {
+                          "type": "string",
+                          "example": "act_123456789"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "ads:write"
+        ]
+      }
+    },
     "/ads/ads/{id}": {
       "get": {
         "summary": "Get an ad",
@@ -36679,6 +37237,309 @@
           "ads:write"
         ],
         "description": "Requires scope `ads:write`."
+      },
+      "patch": {
+        "summary": "Change an ad",
+        "operationId": "updateAd",
+        "tags": [
+          "Ads"
+        ],
+        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- `cards` replaces the whole content with a carousel.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Ad ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Desk lamp - blue",
+                    "description": "Name of the ad in Ads Manager."
+                  },
+                  "image_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp.jpg",
+                    "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send one of `image_url`, `video_url` or `media_id`."
+                  },
+                  "video_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp.mp4",
+                    "description": "Public address of the video file itself (MP4 or MOV). Pages of video sites and file-sharing links do not work."
+                  },
+                  "media_id": {
+                    "type": "string",
+                    "example": "meta_img:0123456789abcdef0123456789abcdef",
+                    "description": "A file you already have: an id from `GET /media` (this workspace) or `GET /ads/media` (the ad account's Meta library)."
+                  },
+                  "cover_image_url": {
+                    "type": "string",
+                    "example": "https://example.com/cover.jpg",
+                    "description": "Cover of a video. Without one, Meta's own is used."
+                  },
+                  "cover_media_id": {
+                    "type": "string",
+                    "example": "meta_img:0123456789abcdef0123456789abcdef",
+                    "description": "Cover of a video from `GET /ads/media`, instead of `cover_image_url`."
+                  },
+                  "story_image_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp-story.jpg",
+                    "description": "Optional second version (9:16) for Facebook and Instagram stories. The first file is then used in the feeds. Both must be images or both videos."
+                  },
+                  "story_video_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamp-story.mp4",
+                    "description": "The story version as a video address."
+                  },
+                  "story_media_id": {
+                    "type": "string",
+                    "example": "meta_img:0123456789abcdef0123456789abcdef",
+                    "description": "The story version by its id."
+                  },
+                  "cards": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "image_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp.jpg",
+                          "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send one of `image_url`, `video_url` or `media_id`."
+                        },
+                        "video_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp.mp4",
+                          "description": "Public address of the video file itself (MP4 or MOV). Pages of video sites and file-sharing links do not work."
+                        },
+                        "media_id": {
+                          "type": "string",
+                          "example": "meta_img:0123456789abcdef0123456789abcdef",
+                          "description": "A file you already have: an id from `GET /media` (this workspace) or `GET /ads/media` (the ad account's Meta library)."
+                        },
+                        "cover_image_url": {
+                          "type": "string",
+                          "example": "https://example.com/cover.jpg",
+                          "description": "Cover of a video. Without one, Meta's own is used."
+                        },
+                        "cover_media_id": {
+                          "type": "string",
+                          "example": "meta_img:0123456789abcdef0123456789abcdef",
+                          "description": "Cover of a video from `GET /ads/media`, instead of `cover_image_url`."
+                        },
+                        "headline": {
+                          "type": "string",
+                          "example": "Blue"
+                        },
+                        "description": {
+                          "type": "string",
+                          "example": "$29"
+                        },
+                        "cta": {
+                          "type": "string",
+                          "example": "SHOP_NOW",
+                          "enum": [
+                            "LEARN_MORE",
+                            "SHOP_NOW",
+                            "SIGN_UP",
+                            "BOOK_NOW",
+                            "CONTACT_US",
+                            "DOWNLOAD",
+                            "GET_OFFER",
+                            "SUBSCRIBE",
+                            "ORDER_NOW",
+                            "APPLY_NOW",
+                            "GET_QUOTE",
+                            "WATCH_MORE"
+                          ]
+                        },
+                        "destination_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamps/blue"
+                        }
+                      }
+                    },
+                    "description": "Makes the ad a carousel of 2 to 10 cards, images and videos mixed. Each card takes its own file, headline, description, button and link; what a card leaves out comes from the ad. The primary text belongs to the ad."
+                  },
+                  "primary_text": {
+                    "type": "string",
+                    "example": "A lamp for every desk."
+                  },
+                  "headline": {
+                    "type": "string",
+                    "example": "The blue desk lamp"
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Free delivery"
+                  },
+                  "primary_texts": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "A lamp for every desk.",
+                      "Light that follows you."
+                    ],
+                    "description": "Several texts for Meta to test, up to 5. Single image ads only; other ads use the first."
+                  },
+                  "headlines": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "The blue desk lamp",
+                      "Desk lamps from $29"
+                    ],
+                    "description": "Several headlines, up to 5. Single image ads only; other ads use the first."
+                  },
+                  "descriptions": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "Free delivery",
+                      "2 year warranty"
+                    ],
+                    "description": "Several descriptions, up to 5. Single image ads only; other ads use the first."
+                  },
+                  "cta": {
+                    "type": "string",
+                    "example": "SHOP_NOW",
+                    "enum": [
+                      "LEARN_MORE",
+                      "SHOP_NOW",
+                      "SIGN_UP",
+                      "BOOK_NOW",
+                      "CONTACT_US",
+                      "DOWNLOAD",
+                      "GET_OFFER",
+                      "SUBSCRIBE",
+                      "ORDER_NOW",
+                      "APPLY_NOW",
+                      "GET_QUOTE",
+                      "WATCH_MORE"
+                    ]
+                  },
+                  "destination_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamps/blue"
+                  },
+                  "url_tags": {
+                    "type": "string",
+                    "example": "utm_source=meta&utm_campaign=lamps",
+                    "description": "Tags added to the link."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Name changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "updated": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "New content queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "launch_id": {
+                          "type": "integer",
+                          "example": 813
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "queued"
+                        },
+                        "ads": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "For example, that only the first headline is used because the ad has a story version."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "ads:write"
+        ]
       }
     },
     "/ads/ads/{id}/pause": {

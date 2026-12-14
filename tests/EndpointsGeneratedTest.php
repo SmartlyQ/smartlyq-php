@@ -200,11 +200,32 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'GET', 'path' => '/ads/ads'], $this->calls[0]);
     }
 
+    public function test_ads_listMedia(): void
+    {
+        $sq = $this->client();
+        $sq->ads->listMedia();
+        $this->assertSame(['method' => 'GET', 'path' => '/ads/media'], $this->calls[0]);
+    }
+
+    public function test_ads_uploadMedia(): void
+    {
+        $sq = $this->client();
+        $sq->ads->uploadMedia([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/ads/media'], $this->calls[0]);
+    }
+
     public function test_ads_get(): void
     {
         $sq = $this->client();
         $sq->ads->get('test-id');
         $this->assertSame(['method' => 'GET', 'path' => '/ads/ads/test-id'], $this->calls[0]);
+    }
+
+    public function test_ads_update(): void
+    {
+        $sq = $this->client();
+        $sq->ads->update('test-id', []);
+        $this->assertSame(['method' => 'PATCH', 'path' => '/ads/ads/test-id'], $this->calls[0]);
     }
 
     public function test_ads_delete(): void
@@ -1584,6 +1605,20 @@ final class EndpointsGeneratedTest extends TestCase
         $sq = $this->client();
         $sq->media->confirmUpload('test-id');
         $this->assertSame(['method' => 'POST', 'path' => '/media/test-id/confirm'], $this->calls[0]);
+    }
+
+    public function test_media_createUploadLink(): void
+    {
+        $sq = $this->client();
+        $sq->media->createUploadLink();
+        $this->assertSame(['method' => 'POST', 'path' => '/media/upload-links'], $this->calls[0]);
+    }
+
+    public function test_media_getUploadLink(): void
+    {
+        $sq = $this->client();
+        $sq->media->getUploadLink('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/media/upload-links/test-id'], $this->calls[0]);
     }
 
     public function test_media_uploadDirect(): void

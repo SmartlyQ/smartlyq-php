@@ -129,7 +129,10 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->getLaunch($id)` | `GET /ads/launches/{id}` | Get an ad launch |
 | `$sq->ads->archiveSet($id)` | `POST /ads/ad-sets/{id}/archive` | Archive an ad set |
 | `$sq->ads->list($query?)` | `GET /ads/ads` | List ads |
+| `$sq->ads->listMedia($query?)` | `GET /ads/media` | List the Meta media library |
+| `$sq->ads->uploadMedia($body)` | `POST /ads/media` | Save to the Meta media library |
 | `$sq->ads->get($id)` | `GET /ads/ads/{id}` | Get an ad |
+| `$sq->ads->update($id, $body)` | `PATCH /ads/ads/{id}` | Change an ad |
 | `$sq->ads->delete($id)` | `DELETE /ads/ads/{id}` | Delete an ad |
 | `$sq->ads->pause($id, $body?)` | `POST /ads/ads/{id}/pause` | Pause an ad |
 | `$sq->ads->resume($id, $body?)` | `POST /ads/ads/{id}/resume` | Resume an ad |
@@ -442,6 +445,8 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->media->delete($mediaId)` | `DELETE /media/{media_id}` | Delete media |
 | `$sq->media->getUploadUrl($body)` | `POST /media/upload-url` | Get presigned upload URL |
 | `$sq->media->confirmUpload($mediaId)` | `POST /media/{media_id}/confirm` | Confirm a presigned upload |
+| `$sq->media->createUploadLink()` | `POST /media/upload-links` | Create an upload link |
+| `$sq->media->getUploadLink($id)` | `GET /media/upload-links/{id}` | Get the files of an upload link |
 | `$sq->media->uploadDirect($body)` | `POST /media/upload-direct` | Upload a file directly |
 
 ### Presentations

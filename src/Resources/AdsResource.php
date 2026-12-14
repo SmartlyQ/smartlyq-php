@@ -267,6 +267,32 @@ class AdsResource
     }
 
     /**
+     * List the Meta media library
+     *
+     * GET /ads/media
+     */
+    public function listMedia(array $query = [], array $options = []): array
+    {
+        return $this->client->request('GET', '/ads/media', [
+            'query' => $query,
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * Save to the Meta media library
+     *
+     * POST /ads/media
+     */
+    public function uploadMedia(array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/ads/media', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Get an ad
      *
      * GET /ads/ads/{id}
@@ -274,6 +300,19 @@ class AdsResource
     public function get(string $id, array $options = []): array
     {
         return $this->client->request('GET', '/ads/ads/' . rawurlencode($id), [
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * Change an ad
+     *
+     * PATCH /ads/ads/{id}
+     */
+    public function update(string $id, array $body, array $options = []): array
+    {
+        return $this->client->request('PATCH', '/ads/ads/' . rawurlencode($id), [
+            'body' => $body,
             'options' => $options,
         ]);
     }
