@@ -34339,7 +34339,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "For `platform: meta` with a `page_id`, launches a real campaign on Meta (same path the in-app wizard uses). Every other platform/shape creates a local draft - only Meta has live launch wiring today. Requires scope `ads:write`.",
+        "description": "For `platform: meta` with a `page_id`, creates the campaign, ad set and ad on Meta. They are **paused** and spend nothing until you turn them on, unless you send `status: ACTIVE`. To review first, leave `status` out and check the campaign in Ads Manager. To start it, turn on all three: the campaign, the ad set and the ad. `POST /ads/campaigns/{id}/resume` turns on the campaign only; the ad set and the ad have their own `resume`, available after the next sync (`POST /ads/sync`). One call creates one ad. Without a `page_id`, and for every other platform, only a draft is saved here: nothing is sent to the ad platform, and `warnings` says so. Requires scope `ads:write`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -34368,7 +34368,17 @@
                   "page_id": {
                     "type": "string",
                     "example": "1234567890",
-                    "description": "Meta only - required to launch live, otherwise a draft is created."
+                    "description": "Meta only - needed to create the campaign on Meta (paused by default, see `status`). Without it, only a draft is saved here."
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "PAUSED",
+                    "default": "PAUSED",
+                    "enum": [
+                      "PAUSED",
+                      "ACTIVE"
+                    ],
+                    "description": "Meta with a `page_id` only - applied to the campaign, the ad set and the ad. `PAUSED` (default) spends nothing. `ACTIVE` starts spending as soon as Meta approves the ad."
                   },
                   "ad_account_id": {
                     "type": "string",
@@ -34397,7 +34407,7 @@
                   "launch": {
                     "type": "boolean",
                     "example": false,
-                    "description": "Non-Meta only - true creates an active local draft instead of a draft."
+                    "description": "Has no effect: campaigns on other platforms are always saved as a draft. For Meta use `status`."
                   },
                   "targeting": {
                     "type": "object",
