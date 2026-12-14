@@ -37156,6 +37156,64 @@
                         "destination_url": {
                           "type": "string",
                           "example": "https://example.com/spring-sale"
+                        },
+                        "platform_ad_id": {
+                          "type": "string",
+                          "example": "120210000000000001",
+                          "description": "Meta ads only, like every field below."
+                        },
+                        "content": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": true,
+                          "description": "What the ad shows now: `media_id`, `cover_media_id`, `story_media_id`, `cards`, `primary_texts`, `headlines`, `descriptions`, `cta`, `destination_url`, `url_tags`, `page_id`, `instagram_user_id`. Only the ones it has.",
+                          "example": {
+                            "media_id": "meta_img:0123456789abcdef0123456789abcdef",
+                            "primary_texts": [
+                              "A lamp for every desk."
+                            ],
+                            "headlines": [
+                              "The blue desk lamp",
+                              "Desk lamps from $29"
+                            ],
+                            "cta": "SHOP_NOW",
+                            "destination_url": "https://example.com/lamps/blue",
+                            "page_id": "1234567890"
+                          }
+                        },
+                        "content_note": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": null,
+                          "description": "Why `content` is empty or incomplete."
+                        },
+                        "on": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": false,
+                          "description": "The ad's own on / off switch."
+                        },
+                        "meta_status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "pending_review",
+                          "description": "Meta's current state of the ad, for example `pending_review`, `adset_paused` or `active`."
+                        },
+                        "preview_url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "https://fb.me/example",
+                          "description": "Meta's preview of the ad."
                         }
                       }
                     },
@@ -37174,7 +37232,7 @@
         "x-scopes": [
           "ads:read"
         ],
-        "description": "Requires scope `ads:read`."
+        "description": "One ad with its results. For a Meta ad it also reads what the ad shows right now, so you can confirm a change: `content` has the same fields `PATCH /ads/ads/{id}` takes. Open `preview_url` to see it.\n\n`status` is `active` or `paused` also while Meta reviews a change. `on` is the ad's own switch: an ad that is on still does not run while its campaign or ad set is paused. Requires scope `ads:read`."
       },
       "delete": {
         "summary": "Delete an ad",
