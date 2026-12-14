@@ -34474,11 +34474,13 @@
                     "properties": {
                       "pixel_id": {
                         "type": "string",
-                        "example": ""
+                        "example": "123456789012345",
+                        "description": "Meta pixel to track and optimize on (with `objective: sales`, purchases). Use `platform_pixel_id` from `GET /ads/pixels`; our own `id` is accepted too. A pixel that is not in the workspace is refused before anything is created."
                       },
                       "pixel_tracking": {
                         "type": "boolean",
-                        "example": true
+                        "example": true,
+                        "description": "On by default when `pixel_id` is sent. Send false to leave the pixel out of the optimization."
                       },
                       "conversion_event": {
                         "type": "string",
@@ -34486,7 +34488,8 @@
                       },
                       "lead_form_id": {
                         "type": "string",
-                        "example": ""
+                        "example": "",
+                        "description": "Meta instant form for `objective: leads`. Use `platform_form_id` from `GET /ads/lead-forms`; our own `id` is accepted too."
                       },
                       "placements": {
                         "type": "array",
@@ -36665,6 +36668,11 @@
                             "type": "integer",
                             "example": 8001
                           },
+                          "platform_audience_id": {
+                            "type": "string",
+                            "example": "345678901234567",
+                            "description": "The platform's own audience id. Empty while the audience exists only here."
+                          },
                           "name": {
                             "type": "string",
                             "example": "Website visitors - 30 days"
@@ -36907,6 +36915,16 @@
                             "type": "integer",
                             "example": 9001
                           },
+                          "ad_account_id": {
+                            "type": "string",
+                            "example": "act_123456789",
+                            "description": "The ad account the pixel was synced from."
+                          },
+                          "platform_pixel_id": {
+                            "type": "string",
+                            "example": "123456789012345",
+                            "description": "The platform's own pixel id. For Meta, send it as `settings.pixel_id` on `POST /ads/campaigns`."
+                          },
                           "name": {
                             "type": "string",
                             "example": "Main Store Pixel"
@@ -37006,6 +37024,11 @@
                           "id": {
                             "type": "integer",
                             "example": 10001
+                          },
+                          "platform_form_id": {
+                            "type": "string",
+                            "example": "234567890123456",
+                            "description": "Meta's own form id. Send it as `settings.lead_form_id` on `POST /ads/campaigns`."
                           },
                           "name": {
                             "type": "string",
