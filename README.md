@@ -121,6 +121,7 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->bulkCampaignStatus($body)` | `POST /ads/campaigns/bulk-status` | Bulk pause/resume campaigns |
 | `$sq->ads->listSets($query?)` | `GET /ads/ad-sets` | List ad sets |
 | `$sq->ads->getSet($id)` | `GET /ads/ad-sets/{id}` | Get an ad set |
+| `$sq->ads->updateSet($id, $body)` | `PATCH /ads/ad-sets/{id}` | Update an ad set |
 | `$sq->ads->deleteSet($id)` | `DELETE /ads/ad-sets/{id}` | Delete an ad set |
 | `$sq->ads->pauseSet($id, $body?)` | `POST /ads/ad-sets/{id}/pause` | Pause an ad set |
 | `$sq->ads->resumeSet($id, $body?)` | `POST /ads/ad-sets/{id}/resume` | Resume an ad set |

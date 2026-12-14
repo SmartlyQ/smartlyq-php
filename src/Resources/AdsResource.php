@@ -167,6 +167,19 @@ class AdsResource
     }
 
     /**
+     * Update an ad set
+     *
+     * PATCH /ads/ad-sets/{id}
+     */
+    public function updateSet(string $id, array $body, array $options = []): array
+    {
+        return $this->client->request('PATCH', '/ads/ad-sets/' . rawurlencode($id), [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Delete an ad set
      *
      * DELETE /ads/ad-sets/{id}
