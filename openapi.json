@@ -34488,7 +34488,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "For `platform: meta` with a `page_id`, creates the campaign, ad set and ad on Meta. They are **paused** and spend nothing until you turn them on, unless you send `status: ACTIVE`. To review first, leave `status` out and check the campaign in Ads Manager. To start it, turn on all three: the campaign, the ad set and the ad. `POST /ads/campaigns/{id}/resume` turns on the campaign only; the ad set and the ad have their own `resume`, available after the next sync (`POST /ads/sync`). One call creates one ad; add more to its ad set with `POST /ads/ad-sets/{id}/ads`. Without a `page_id`, and for every other platform, only a draft is saved here: nothing is sent to the ad platform, and `warnings` says so. Requires scope `ads:write`.",
+        "description": "For `platform: meta` with a `page_id`, creates the campaign, ad set and ad on Meta. They are **paused** and spend nothing until you turn them on, unless you send `status: ACTIVE`. To review first, leave `status` out and check the campaign in Ads Manager. To start it, turn on all three: the campaign, the ad set and the ad. `POST /ads/campaigns/{id}/resume` turns on the campaign only; the ad set and the ad have their own `resume`, available a minute or two later. One call creates one ad; add more to its ad set with `POST /ads/ad-sets/{id}/ads`. Without a `page_id`, and for every other platform, only a draft is saved here: nothing is sent to the ad platform, and `warnings` says so. Requires scope `ads:write`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -34883,7 +34883,7 @@
             "$ref": "#/components/responses/NotFound"
           }
         },
-        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`.",
+        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`. `start_date` and `end_date` are whole days in the ad account's time zone.",
         "x-scopes": [
           "ads:read"
         ]
@@ -36774,7 +36774,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "What happened to each ad of a `POST /ads/ad-sets/{id}/ads` or `PATCH /ads/ads/{id}` call. When Meta's rate limit is reached or Meta is still processing a video, the launch waits and continues by itself; `message` says so. An ad's `id` is the one `POST /ads/ads/{id}/resume` takes; it can stay `null` for a minute or two after the ad is created, until the ad account is synced. Requires scope `ads:read`.",
+        "description": "What happened to each ad of a `POST /ads/ad-sets/{id}/ads` or `PATCH /ads/ads/{id}` call. When Meta's rate limit is reached or Meta is still processing a video, the launch waits and continues by itself; `message` says so. An ad's `id` is the one `POST /ads/ads/{id}/resume` takes, there as soon as the ad is created. Requires scope `ads:read`.",
         "parameters": [
           {
             "name": "id",
@@ -37549,6 +37549,19 @@
                           ],
                           "example": "https://fb.me/example",
                           "description": "Meta's preview of the ad."
+                        },
+                        "media_urls": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "example": {
+                            "meta_img:0123456789abcdef0123456789abcdef": "https://scontent.example/lamp.jpg"
+                          },
+                          "description": "An address to look at each file in `content`, by its `media_id`: the image itself, or the cover of a video. Meta's addresses expire, so keep the id."
                         }
                       }
                     },
@@ -37637,7 +37650,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- `cards` replaces the whole content with a carousel.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
+        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- Meta keeps one headline, primary text and description on an ad with a story version, a video or a carousel. When the ad has several and you did not send the one to keep, the change is refused and nothing is lost. To keep them all, add the story version as a second ad.\n- `cards` replaces the whole content with a carousel.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
