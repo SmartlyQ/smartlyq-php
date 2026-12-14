@@ -36082,7 +36082,7 @@
                   "instagram_user_id": {
                     "type": "string",
                     "example": "17841400000000000",
-                    "description": "Optional Instagram account the ads run from."
+                    "description": "The Instagram account the ad runs from. Needed for a story version, which also runs on Instagram: when not sent, the account linked to the Facebook Page is used and `warnings` names it."
                   },
                   "status": {
                     "type": "string",
@@ -37448,6 +37448,16 @@
                     "type": "string",
                     "example": "utm_source=meta&utm_campaign=lamps",
                     "description": "Tags added to the link."
+                  },
+                  "instagram_user_id": {
+                    "type": "string",
+                    "example": "17841400000000000",
+                    "description": "The Instagram account the ad runs from. Needed for a story version, which also runs on Instagram: when not sent, the account linked to the Facebook Page is used and `warnings` names it."
+                  },
+                  "page_id": {
+                    "type": "string",
+                    "example": "1234567890",
+                    "description": "The Facebook Page the ad runs from. The ad's own Page when not sent."
                   }
                 }
               }
