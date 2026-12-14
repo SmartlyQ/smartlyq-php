@@ -1614,20 +1614,6 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/media/test-id/confirm'], $this->calls[0]);
     }
 
-    public function test_media_createUploadLink(): void
-    {
-        $sq = $this->client();
-        $sq->media->createUploadLink();
-        $this->assertSame(['method' => 'POST', 'path' => '/media/upload-links'], $this->calls[0]);
-    }
-
-    public function test_media_getUploadLink(): void
-    {
-        $sq = $this->client();
-        $sq->media->getUploadLink('test-id');
-        $this->assertSame(['method' => 'GET', 'path' => '/media/upload-links/test-id'], $this->calls[0]);
-    }
-
     public function test_media_uploadDirect(): void
     {
         $sq = $this->client();

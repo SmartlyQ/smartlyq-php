@@ -5349,7 +5349,7 @@
       "post": {
         "summary": "Get presigned upload URL",
         "operationId": "getMediaUploadUrl",
-        "description": "Returns a presigned URL - PUT your file's bytes directly there (Content-Type must match what you declared here). The returned media_id has file_size=0 until you call POST /media/{media_id}/confirm afterward; there's no other way this API learns the upload completed. For most callers POST /media/upload-direct is simpler (one request, no separate confirm step) - use presign for large files or when you want the client to upload directly to storage instead of through this API. Requires scope `media:write`.",
+        "description": "Returns a presigned URL - PUT your file's bytes directly there (Content-Type must match what you declared here), up to 200 MB. An AI assistant saves a file from the chat this way: this call, the PUT, then `POST /media/{media_id}/confirm`. The returned media_id has file_size=0 until you call POST /media/{media_id}/confirm afterward; there's no other way this API learns the upload completed. For most callers POST /media/upload-direct is simpler (one request, no separate confirm step) - use presign for large files or when you want the client to upload directly to storage instead of through this API. Requires scope `media:write`.",
         "tags": [
           "Media"
         ],
@@ -5410,7 +5410,7 @@
       "post": {
         "summary": "Confirm a presigned upload",
         "operationId": "confirmMediaUpload",
-        "description": "Call this after PUTting your file to the presigned URL from POST /media/upload-url. HEADs the object in storage and backfills the real file_size (and mime_type, if the client's PUT Content-Type disagreed with what was declared at presign time) - the presign flow has no other completion signal. 422 NOT_UPLOADED if nothing has landed at the key yet. Requires scope `media:write`.",
+        "description": "Call this after PUTting your file to the presigned URL from POST /media/upload-url. HEADs the object in storage and backfills the real file_size (and mime_type, if the client's PUT Content-Type disagreed with what was declared at presign time) - the presign flow has no other completion signal. 422 NOT_UPLOADED if nothing has landed at the key yet. A file that is not what it was declared as, or that does not fit the plan's storage (413 STORAGE_FULL), is removed. Requires scope `media:write`.",
         "tags": [
           "Media"
         ],
@@ -28484,160 +28484,11 @@
         ]
       }
     },
-    "/media/upload-links": {
-      "post": {
-        "summary": "Create an upload link",
-        "operationId": "createMediaUploadLink",
-        "tags": [
-          "Media"
-        ],
-        "description": "Gives the address of a page where a person drops images and videos from their computer into this workspace's media library. Made for AI assistants, which cannot read files on the person's computer: show them the `url`, wait until they say they are done, then read `GET /media/upload-links/{id}`.\n\nThe link opens without signing in, so give it only to the person it is for. It works for 30 minutes and up to 20 files: images up to 100 MB, videos (MP4, MOV, WebM) up to 1 GB. Files count towards the workspace's storage. Requires scope `media:write`.",
-        "responses": {
-          "201": {
-            "description": "Link created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "example": "4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5"
-                        },
-                        "url": {
-                          "type": "string",
-                          "example": "https://api.smartlyq.com/upload/4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5",
-                          "description": "Show this to the person."
-                        },
-                        "expires_at": {
-                          "type": "string",
-                          "example": "2026-12-14T12:30:00Z"
-                        }
-                      }
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/RequestMeta"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-scopes": [
-          "media:write"
-        ]
-      }
-    },
-    "/media/upload-links/{id}": {
-      "get": {
-        "summary": "Get the files of an upload link",
-        "operationId": "getMediaUploadLink",
-        "tags": [
-          "Media"
-        ],
-        "description": "The files uploaded through the link so far. Use a `media_id` in an ads call (`POST /ads/ad-sets/{id}/ads`, `PATCH /ads/ads/{id}`, `POST /ads/media`) and a `url` wherever a media address is taken, for example `media_urls` of a social post. `open` is false once the link has expired; the list can be read for a day. Requires scope `media:read`.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "The `id` of the link"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The files",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "example": "4f8d2c1b9a7e6053c2d1e0f9a8b7c6d5"
-                        },
-                        "open": {
-                          "type": "boolean",
-                          "example": true
-                        },
-                        "expires_at": {
-                          "type": "string",
-                          "example": "2026-12-14T12:30:00Z"
-                        },
-                        "files": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "media_id": {
-                                "type": "string",
-                                "example": "b1946ac92f3c4a0e9a540c7d1f6f2a11"
-                              },
-                              "type": {
-                                "type": "string",
-                                "example": "video",
-                                "enum": [
-                                  "image",
-                                  "video"
-                                ]
-                              },
-                              "name": {
-                                "type": "string",
-                                "example": "lamp.mp4"
-                              },
-                              "url": {
-                                "type": "string",
-                                "example": "https://example.com/lamp.mp4"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/RequestMeta"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        },
-        "x-scopes": [
-          "media:read"
-        ]
-      }
-    },
     "/media/upload-direct": {
       "post": {
         "summary": "Upload a file directly",
         "operationId": "uploadMediaDirect",
-        "description": "Upload a file in one multipart/form-data request - no presign step. The file is stored and recorded in your media library, and the response is the same shape as GET /media/{id}. The file type is detected from the bytes (not the declared Content-Type); max 200MB (for a larger video use `POST /media/upload-links`). Requires `media:write`.",
+        "description": "Upload a file in one multipart/form-data request - no presign step. The file is stored and recorded in your media library, and the response is the same shape as GET /media/{id}. The file type is detected from the bytes (not the declared Content-Type); max 200MB (add a larger video in the media library of the app). Requires `media:write`.",
         "tags": [
           "Media"
         ],

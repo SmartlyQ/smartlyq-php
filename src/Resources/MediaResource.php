@@ -78,30 +78,6 @@ class MediaResource
     }
 
     /**
-     * Create an upload link
-     *
-     * POST /media/upload-links
-     */
-    public function createUploadLink(array $options = []): array
-    {
-        return $this->client->request('POST', '/media/upload-links', [
-            'options' => $options,
-        ]);
-    }
-
-    /**
-     * Get the files of an upload link
-     *
-     * GET /media/upload-links/{id}
-     */
-    public function getUploadLink(string $id, array $options = []): array
-    {
-        return $this->client->request('GET', '/media/upload-links/' . rawurlencode($id), [
-            'options' => $options,
-        ]);
-    }
-
-    /**
      * Upload a file directly
      *
      * POST /media/upload-direct

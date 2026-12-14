@@ -446,8 +446,6 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->media->delete($mediaId)` | `DELETE /media/{media_id}` | Delete media |
 | `$sq->media->getUploadUrl($body)` | `POST /media/upload-url` | Get presigned upload URL |
 | `$sq->media->confirmUpload($mediaId)` | `POST /media/{media_id}/confirm` | Confirm a presigned upload |
-| `$sq->media->createUploadLink()` | `POST /media/upload-links` | Create an upload link |
-| `$sq->media->getUploadLink($id)` | `GET /media/upload-links/{id}` | Get the files of an upload link |
 | `$sq->media->uploadDirect($body)` | `POST /media/upload-direct` | Upload a file directly |
 
 ### Presentations
