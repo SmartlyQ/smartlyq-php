@@ -34339,7 +34339,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "For `platform: meta` with a `page_id`, creates the campaign, ad set and ad on Meta. They are **paused** and spend nothing until you turn them on, unless you send `status: ACTIVE`. To review first, leave `status` out and check the campaign in Ads Manager. To start it, turn on all three: the campaign, the ad set and the ad. `POST /ads/campaigns/{id}/resume` turns on the campaign only; the ad set and the ad have their own `resume`, available after the next sync (`POST /ads/sync`). One call creates one ad. Without a `page_id`, and for every other platform, only a draft is saved here: nothing is sent to the ad platform, and `warnings` says so. Requires scope `ads:write`.",
+        "description": "For `platform: meta` with a `page_id`, creates the campaign, ad set and ad on Meta. They are **paused** and spend nothing until you turn them on, unless you send `status: ACTIVE`. To review first, leave `status` out and check the campaign in Ads Manager. To start it, turn on all three: the campaign, the ad set and the ad. `POST /ads/campaigns/{id}/resume` turns on the campaign only; the ad set and the ad have their own `resume`, available after the next sync (`POST /ads/sync`). One call creates one ad; add more to its ad set with `POST /ads/ad-sets/{id}/ads`. Without a `page_id`, and for every other platform, only a draft is saved here: nothing is sent to the ad platform, and `warnings` says so. Requires scope `ads:write`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -34729,7 +34729,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Update name and/or budget. At most 4 budget changes per hour per campaign (a Meta limit): past that, a budget change answers 429 `EDIT_COOLDOWN`. Requires scope `ads:write`.",
+        "description": "Update the name, the budget and the start and end date. Dates are whole days in the ad account's time zone; on Meta they are set on every ad set of the campaign (up to 25). Changing a date never turns a paused campaign on. At most 4 budget changes per hour per campaign (a Meta limit): past that, a budget change answers 429 `EDIT_COOLDOWN`. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
@@ -34754,6 +34754,16 @@
                   "budget_amount": {
                     "type": "number",
                     "example": 75
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "example": "2026-12-20",
+                    "description": "YYYY-MM-DD. Today or earlier starts as soon as the campaign is on. Once an ad set has started, Meta no longer moves its start."
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "example": "2026-12-31",
+                    "description": "YYYY-MM-DD, the last day it runs. Empty removes the end date (not with a lifetime budget)."
                   }
                 }
               }
@@ -35032,7 +35042,7 @@
         "x-scopes": [
           "ads:write"
         ],
-        "description": "A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. Requires scope `ads:write`."
+        "description": "Turns on the campaign only. Ads show and spend only when the campaign, the ad set and the ad are all on: a campaign created through this API starts with all three paused, so also call `POST /ads/ad-sets/{id}/resume` and `POST /ads/ads/{id}/resume` (their ids appear after `POST /ads/sync`). A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. Requires scope `ads:write`."
       }
     },
     "/ads/campaigns/{id}/duplicate": {
@@ -35878,6 +35888,366 @@
           "ads:write"
         ],
         "description": "Requires scope `ads:write`."
+      }
+    },
+    "/ads/ad-sets/{id}/ads": {
+      "post": {
+        "summary": "Add ads to an ad set",
+        "operationId": "createAdSetAds",
+        "tags": [
+          "Ads"
+        ],
+        "description": "Creates new ads in an existing Meta ad set: up to 10 per call, each with its own image, texts, button and link. Texts, `cta` and `destination_url` sent at the top level apply to every ad that does not send its own. The ads are **paused** unless you send `status: ACTIVE`.\n\nThe answer is `202` with a `launch_id`: the ads are created in the background, usually within a minute. Read `GET /ads/launches/{id}` until `finished` is true to see each ad, or why it failed. Do not repeat the call while a launch is running: every call creates new ads.\n\nAd sets made by boosting a post cannot take new ads. Get the ad set `id` from `GET /ads/ad-sets`. Requires scope `ads:write`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Ad set ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ads"
+                ],
+                "properties": {
+                  "page_id": {
+                    "type": "string",
+                    "example": "1234567890",
+                    "description": "The Facebook Page the ads run from. Required unless a Page is saved in the ad account's launch settings."
+                  },
+                  "instagram_user_id": {
+                    "type": "string",
+                    "example": "17841400000000000",
+                    "description": "Optional Instagram account the ads run from."
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "PAUSED",
+                    "default": "PAUSED",
+                    "enum": [
+                      "PAUSED",
+                      "ACTIVE"
+                    ],
+                    "description": "`PAUSED` (default) spends nothing. `ACTIVE` starts spending once Meta approves the ad, if its campaign and ad set are on."
+                  },
+                  "primary_text": {
+                    "type": "string",
+                    "example": "A lamp for every desk.",
+                    "description": "For every ad without its own."
+                  },
+                  "headline": {
+                    "type": "string",
+                    "example": "Desk lamps",
+                    "description": "For every ad without its own."
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Free delivery",
+                    "description": "For every ad without its own."
+                  },
+                  "cta": {
+                    "type": "string",
+                    "example": "SHOP_NOW",
+                    "enum": [
+                      "LEARN_MORE",
+                      "SHOP_NOW",
+                      "SIGN_UP",
+                      "BOOK_NOW",
+                      "CONTACT_US",
+                      "DOWNLOAD",
+                      "GET_OFFER",
+                      "SUBSCRIBE",
+                      "ORDER_NOW",
+                      "APPLY_NOW",
+                      "GET_QUOTE",
+                      "WATCH_MORE"
+                    ],
+                    "description": "Button. `LEARN_MORE` when not sent."
+                  },
+                  "destination_url": {
+                    "type": "string",
+                    "example": "https://example.com/lamps",
+                    "description": "The page the ads open. Required here or in each ad."
+                  },
+                  "url_tags": {
+                    "type": "string",
+                    "example": "utm_source=meta&utm_campaign=lamps",
+                    "description": "Optional tags added to every link."
+                  },
+                  "ads": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "Desk lamp - blue",
+                          "description": "Name of the ad in Ads Manager."
+                        },
+                        "image_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp.jpg",
+                          "description": "Public address of a JPG, PNG or GIF, at least 600px wide. Send this or `media_id`."
+                        },
+                        "media_id": {
+                          "type": "string",
+                          "example": "b1946ac9-2f3c-4a0e-9a54-0c7d1f6f2a11",
+                          "description": "An image or video from `GET /media`, instead of `image_url`. Videos work only this way."
+                        },
+                        "story_image_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamp-story.jpg",
+                          "description": "Optional second image (9:16) for Facebook and Instagram stories. The first one is then used in the feeds."
+                        },
+                        "story_media_id": {
+                          "type": "string",
+                          "example": "",
+                          "description": "The story file from `GET /media`, instead of `story_image_url`. It must be the same kind (image or video) as the first file."
+                        },
+                        "primary_text": {
+                          "type": "string",
+                          "example": "A lamp for every desk."
+                        },
+                        "headline": {
+                          "type": "string",
+                          "example": "The blue desk lamp"
+                        },
+                        "description": {
+                          "type": "string",
+                          "example": "Free delivery"
+                        },
+                        "cta": {
+                          "type": "string",
+                          "example": "SHOP_NOW",
+                          "enum": [
+                            "LEARN_MORE",
+                            "SHOP_NOW",
+                            "SIGN_UP",
+                            "BOOK_NOW",
+                            "CONTACT_US",
+                            "DOWNLOAD",
+                            "GET_OFFER",
+                            "SUBSCRIBE",
+                            "ORDER_NOW",
+                            "APPLY_NOW",
+                            "GET_QUOTE",
+                            "WATCH_MORE"
+                          ]
+                        },
+                        "destination_url": {
+                          "type": "string",
+                          "example": "https://example.com/lamps/blue"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Ads queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "launch_id": {
+                          "type": "integer",
+                          "example": 812
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "queued"
+                        },
+                        "ads": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "ads_status": {
+                          "type": "string",
+                          "example": "paused"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "x-scopes": [
+          "ads:write"
+        ]
+      }
+    },
+    "/ads/launches/{id}": {
+      "get": {
+        "summary": "Get an ad launch",
+        "operationId": "getAdLaunch",
+        "tags": [
+          "Ads"
+        ],
+        "description": "What happened to each ad of a `POST /ads/ad-sets/{id}/ads` call. When Meta's rate limit is reached the launch waits and continues by itself; `message` says so. An ad's `id` is the one `POST /ads/ads/{id}/resume` takes; it can stay `null` for a minute or two after the ad is created, until the ad account is synced. Requires scope `ads:read`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The `launch_id`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The launch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 812
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "done",
+                          "enum": [
+                            "scheduled",
+                            "queued",
+                            "running",
+                            "done",
+                            "partial",
+                            "failed",
+                            "canceled"
+                          ]
+                        },
+                        "finished": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "ads_total": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "ads_created": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "ads_failed": {
+                          "type": "integer",
+                          "example": 0
+                        },
+                        "message": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": null
+                        },
+                        "ads": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "example": "Desk lamp - blue"
+                              },
+                              "status": {
+                                "type": "string",
+                                "example": "created",
+                                "enum": [
+                                  "pending",
+                                  "created",
+                                  "failed",
+                                  "skipped"
+                                ]
+                              },
+                              "id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "example": 7004
+                              },
+                              "platform_ad_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "120210000000000001"
+                              },
+                              "error": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": null
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-scopes": [
+          "ads:read"
+        ]
       }
     },
     "/ads/ad-sets/{id}/archive": {

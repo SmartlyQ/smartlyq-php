@@ -217,6 +217,31 @@ class AdsResource
     }
 
     /**
+     * Add ads to an ad set
+     *
+     * POST /ads/ad-sets/{id}/ads
+     */
+    public function createSet(string $id, array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/ads/ad-sets/' . rawurlencode($id) . '/ads', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * Get an ad launch
+     *
+     * GET /ads/launches/{id}
+     */
+    public function getLaunch(string $id, array $options = []): array
+    {
+        return $this->client->request('GET', '/ads/launches/' . rawurlencode($id), [
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Archive an ad set
      *
      * POST /ads/ad-sets/{id}/archive
