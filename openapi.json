@@ -36330,6 +36330,29 @@
                   "ads"
                 ],
                 "properties": {
+                  "sitelinks": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "url"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 60,
+                          "example": "Spring sale"
+                        },
+                        "url": {
+                          "type": "string",
+                          "example": "https://example.com/spring"
+                        }
+                      }
+                    },
+                    "description": "Up to 4 links shown under the ad, each with its own label (at most 60 characters). For all ads of this call; single image or video ads only, without a story version or cards."
+                  },
                   "page_id": {
                     "type": "string",
                     "example": "1234567890",
@@ -37375,6 +37398,26 @@
                     "data": {
                       "type": "object",
                       "properties": {
+                        "sitelinks": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "example": "Spring sale"
+                              },
+                              "url": {
+                                "type": "string",
+                                "example": "https://example.com/spring"
+                              }
+                            }
+                          },
+                          "description": "Meta: its sitelinks, in the shape PATCH takes, also when its content cannot be shown. Empty: none. Null when Meta did not show them."
+                        },
                         "id": {
                           "type": "integer",
                           "example": 7001
@@ -37622,6 +37665,29 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "sitelinks": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "url"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 60,
+                          "example": "Spring sale"
+                        },
+                        "url": {
+                          "type": "string",
+                          "example": "https://example.com/spring"
+                        }
+                      }
+                    },
+                    "description": "Replaces the ad's sitelinks with up to 4 (labels at most 60 characters); an empty list removes them; leave it out to keep them, also more than 4 set in Ads Manager. Single image or video ads only."
+                  },
                   "name": {
                     "type": "string",
                     "example": "Desk lamp - blue",
@@ -40044,6 +40110,99 @@
         "x-scopes": [
           "ads:read"
         ]
+      }
+    },
+    "/ads/pages": {
+      "get": {
+        "summary": "List the Facebook Pages of an ad account",
+        "operationId": "listAdPages",
+        "tags": [
+          "Ads"
+        ],
+        "description": "The Facebook Pages an ad account can advertise for, with the Instagram account linked to each: the `page_id` and `instagram_user_id` that creating campaigns and ads take. Meta lists only the Pages that were ticked when Meta was connected. Requires scope `ads:read`.",
+        "parameters": [
+          {
+            "name": "ad_account_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "A connected ad account (with or without `act_`), from `GET /ads/accounts`. Default: the workspace's default ad account."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ad_account_id": {
+                          "type": "string",
+                          "example": "act_1234567890"
+                        },
+                        "pages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "example": "1234567890",
+                                "description": "The page_id the ads calls take."
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Example Page"
+                              },
+                              "instagram": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "example": "17841400000000000",
+                                    "description": "The instagram_user_id the ads calls take."
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "example": "example"
+                                  }
+                                },
+                                "description": "The Instagram account linked to the Page; null when none."
+                              }
+                            }
+                          }
+                        },
+                        "note": {
+                          "type": "string",
+                          "description": "Only when the list is empty: what to do so Meta shares the Pages."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/ads/pages/{page_id}/posts": {

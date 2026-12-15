@@ -597,6 +597,19 @@ class AdsResource
     }
 
     /**
+     * List the Facebook Pages of an ad account
+     *
+     * GET /ads/pages
+     */
+    public function listPages(array $query = [], array $options = []): array
+    {
+        return $this->client->request('GET', '/ads/pages', [
+            'query' => $query,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * List a Page's organic posts
      *
      * GET /ads/pages/{page_id}/posts

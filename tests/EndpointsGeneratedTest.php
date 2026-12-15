@@ -382,6 +382,13 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'GET', 'path' => '/ads/targeting-search'], $this->calls[0]);
     }
 
+    public function test_ads_listPages(): void
+    {
+        $sq = $this->client();
+        $sq->ads->listPages();
+        $this->assertSame(['method' => 'GET', 'path' => '/ads/pages'], $this->calls[0]);
+    }
+
     public function test_ads_listPagePosts(): void
     {
         $sq = $this->client();
