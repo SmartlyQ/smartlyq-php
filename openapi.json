@@ -34150,6 +34150,15 @@
         ],
         "parameters": [
           {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "Only this ad account (with or without `act_`), from `GET /ads/accounts`."
+          },
+          {
             "name": "status",
             "in": "query",
             "schema": {
@@ -35397,6 +35406,24 @@
         ],
         "parameters": [
           {
+            "name": "campaign_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 42
+            },
+            "description": "Only this campaign's (our `id` from `GET /ads/campaigns`)."
+          },
+          {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "Only this ad account (with or without `act_`), from `GET /ads/accounts`."
+          },
+          {
             "name": "status",
             "in": "query",
             "schema": {
@@ -35909,6 +35936,8 @@
                         "ig_feed",
                         "fb_stories",
                         "fb_reels",
+                        "ig_stories",
+                        "ig_reels",
                         "ig_explore",
                         "audience_network",
                         "messenger",
@@ -35923,7 +35952,7 @@
                       "ig_feed",
                       "fb_stories"
                     ],
-                    "description": "Where the ads show. Replaces the placements it has now. Empty list: Meta's automatic placements."
+                    "description": "Where the ads show. Replaces the placements it has now. Empty list: Meta's automatic placements. `fb_*` are Facebook (`fb_stories`, `fb_reels`: Facebook Stories and Reels), `ig_*` Instagram (`ig_feed`, `ig_stories`, `ig_reels`, `ig_explore`)."
                   },
                   "bid_strategy": {
                     "type": "string",
@@ -35935,7 +35964,7 @@
                       "roas_goal"
                     ],
                     "example": "cost_cap",
-                    "description": "`cost_cap` and `bid_cap` need `bid_amount`; `roas_goal` needs `roas_target`. `roas_goal` and `highest_value` need a pixel tracking purchases."
+                    "description": "`cost_cap` and `bid_cap` need `bid_amount`; `roas_goal` needs `roas_target`. `roas_goal` and `highest_value` need a pixel tracking purchases. When the budget is on the campaign, Meta does not let the campaign switch to `roas_goal`: move the budget to the ad sets first, or make a new campaign with the ROAS goal."
                   },
                   "bid_amount": {
                     "type": "number",
@@ -36829,6 +36858,33 @@
           "Ads"
         ],
         "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 42
+            },
+            "description": "Only this campaign's (our `id` from `GET /ads/campaigns`)."
+          },
+          {
+            "name": "ad_set_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 42
+            },
+            "description": "Only this ad set's ads (our `id` from `GET /ads/ad-sets`)."
+          },
+          {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "Only this ad account (with or without `act_`), from `GET /ads/accounts`."
+          },
           {
             "name": "status",
             "in": "query",
