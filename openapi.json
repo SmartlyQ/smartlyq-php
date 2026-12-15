@@ -35624,6 +35624,17 @@
                           "example": ["fb_feed","fb_reels","ig_feed"],
                           "description": "Meta: where it shows now, in the names `PATCH /ads/ad-sets/{id}` takes, so they can be sent back as they were. Empty: Meta's automatic placements. Null when Meta could not be read."
                         },
+                        "languages": {
+                          "type": ["array", "null"],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer", "example": 39 },
+                              "name": { "type": "string", "example": "Greek" }
+                            }
+                          },
+                          "description": "Meta: the languages it targets, Meta's number (`targeting.locales`) with its name. Empty: every language. A name shows as `#39` when Meta did not give the list."
+                        },
                         "other_placements": {
                           "type": ["boolean","null"],
                           "example": false,
