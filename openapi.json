@@ -34226,6 +34226,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "ad_account_id": {
+                            "type": ["string","null"],
+                            "example": "act_1234567890",
+                            "description": "The ad account it belongs to. Null on an old row synced before accounts were stored."
+                          },
                           "id": {
                             "type": "integer",
                             "example": 5001
@@ -34337,7 +34342,7 @@
             }
           }
         },
-        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`.",
+        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`. Newest first: the most recently added, and campaigns brought in by a sync by their start date.",
         "x-scopes": [
           "ads:read"
         ]
@@ -35491,6 +35496,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "ad_account_id": {
+                            "type": ["string","null"],
+                            "example": "act_1234567890",
+                            "description": "The ad account it belongs to. Null on an old row synced before accounts were stored."
+                          },
                           "id": {
                             "type": "integer",
                             "example": 6001
@@ -35558,7 +35568,7 @@
             }
           }
         },
-        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`.",
+        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`. Newest first (the most recently added).",
         "x-scopes": [
           "ads:read"
         ]
@@ -35599,6 +35609,17 @@
                     "data": {
                       "type": "object",
                       "properties": {
+                        "placements": {
+                          "type": ["array","null"],
+                          "items": {"type":"string"},
+                          "example": ["fb_feed","fb_reels","ig_feed"],
+                          "description": "Meta: where it shows now, in the names `PATCH /ads/ad-sets/{id}` takes, so they can be sent back as they were. Empty: Meta's automatic placements. Null when Meta could not be read."
+                        },
+                        "other_placements": {
+                          "type": ["boolean","null"],
+                          "example": false,
+                          "description": "Meta: true when it also shows in places those names do not cover (set up in Ads Manager); sending `placements` would replace them."
+                        },
                         "id": {
                           "type": "integer",
                           "example": 6001
@@ -36966,6 +36987,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "ad_account_id": {
+                            "type": ["string","null"],
+                            "example": "act_1234567890",
+                            "description": "The ad account it belongs to. Null on an old row synced before accounts were stored."
+                          },
                           "id": {
                             "type": "integer",
                             "example": 7001
@@ -37051,7 +37077,7 @@
             }
           }
         },
-        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`.",
+        "description": "Metric fields (`spent`, `impressions`, `clicks`, `conversions`, `leads`, `purchase_value`, `ctr`, `cpa`, `roas`) cover the **last 28 days**, on every platform. That is the window the ad networks give us daily figures for, so it is the longest total we can report without inventing the missing days - it is NOT the campaign's lifetime. For any other date range, or a per-campaign breakdown of one, use `GET /ads/analytics`. Requires scope `ads:read`. Newest first (the most recently added).",
         "x-scopes": [
           "ads:read"
         ]
