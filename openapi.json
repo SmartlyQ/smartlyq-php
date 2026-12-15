@@ -148,7 +148,7 @@
     },
     {
       "name": "Ads",
-      "description": "Campaigns, ad sets, ads, audiences, pixels, lead forms, creatives, connected ad accounts, and diagnostics across Meta, Google, TikTok and LinkedIn Ads."
+      "description": "Campaigns, ad sets, ads, audiences, pixels, lead forms, creatives, connected ad accounts, and diagnostics across Meta, Google, TikTok and LinkedIn Ads. Changes are paced per ad account: one at a time, and at most 30 in any 5 minutes. A call that has to wait, also when the ad platform asks us to slow down, answers 429 `AD_ACCOUNT_RATE_LIMITED` with `error.details.retry_after` in seconds and a `Retry-After` header: wait that long, then try once more."
     },
     {
       "name": "Funnels",
