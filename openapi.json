@@ -22398,6 +22398,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -22707,6 +22710,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -22990,6 +22996,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -34759,7 +34768,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Update the name, the budget and the start and end date. Dates are whole days in the ad account's time zone; on Meta they are set on every ad set of the campaign (up to 25). Changing a date never turns a paused campaign on. At most 4 budget changes per hour per campaign (a Meta limit): past that, a budget change answers 429 `EDIT_COOLDOWN`. Requires scope `ads:write`.\n\n**Where the budget sits (Meta):** on the campaign (Advantage campaign budget) or on its ad sets, never both. `budget_level: campaign` moves it up: with `budget_amount` as the new budget, else the ad sets' total. `budget_level: ad_sets` moves it down: a single ad set takes the campaign's budget, several need `ad_set_budgets`. The answer is given after reading the campaign back from Meta. Moving the budget never turns anything on.",
+        "description": "Update the name, the budget and the start and end date. Dates are whole days in the ad account's time zone; on Meta they are set on every ad set of the campaign (up to 25). Changing a date never turns a paused campaign on. At most 4 budget changes per hour per campaign (a Meta limit): past that, a budget change answers 429 `EDIT_COOLDOWN` with `error.details.retry_after` (seconds) and a `Retry-After` header. Requires scope `ads:write`.\n\n**Where the budget sits (Meta):** on the campaign (Advantage campaign budget) or on its ad sets, never both. `budget_level: campaign` moves it up: with `budget_amount` as the new budget, else the ad sets' total. `budget_level: ad_sets` moves it down: a single ad set takes the campaign's budget, several need `ad_set_budgets`. The answer is given after reading the campaign back from Meta. Moving the budget never turns anything on. Meta lets the campaign budget be turned on or off only every few hours, and a move counts as a budget change: when Meta says to wait, the call answers 429 `EDIT_COOLDOWN` with `retry_after`.",
         "parameters": [
           {
             "name": "id",
@@ -35814,7 +35823,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Changes a Meta ad set: its name, budget, who it reaches, where it shows and how it bids. Send only what should change; everything else, also what was set up in Ads Manager, stays. The ad set stays on or off as it is.\n\n- **Budget:** only an ad set with its own budget takes `budget_amount`. When the campaign holds the budget, change it with `PATCH /ads/campaigns/{id}`. At most 4 budget changes an hour.\n- **Targeting:** each part you send replaces that part. An empty list removes it. Places are countries only. Something Meta does not know is refused, and then nothing is changed.\n- **Bidding:** when the campaign holds the budget, all its ad sets share one `bid_strategy`, so it can be changed here only if this is the campaign's only ad set.\n\nChanging a running ad set can start its learning phase again. Read `GET /ads/ad-sets/{id}` afterwards to confirm. Dates are changed on the campaign. Requires scope `ads:write`.",
+        "description": "Changes a Meta ad set: its name, budget, who it reaches, where it shows and how it bids. Send only what should change; everything else, also what was set up in Ads Manager, stays. The ad set stays on or off as it is.\n\n- **Budget:** only an ad set with its own budget takes `budget_amount`. When the campaign holds the budget, change it with `PATCH /ads/campaigns/{id}`. At most 4 budget changes an hour; past that the call answers 429 `EDIT_COOLDOWN` with `error.details.retry_after` (seconds) and a `Retry-After` header.\n- **Targeting:** each part you send replaces that part. An empty list removes it. Places are countries only. Something Meta does not know is refused, and then nothing is changed.\n- **Bidding:** when the campaign holds the budget, all its ad sets share one `bid_strategy`, so it can be changed here only if this is the campaign's only ad set.\n\nChanging a running ad set can start its learning phase again. Read `GET /ads/ad-sets/{id}` afterwards to confirm. Dates are changed on the campaign. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
@@ -38194,6 +38203,15 @@
         ],
         "parameters": [
           {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "Only this ad account's saved audiences (with or without `act_`), from `GET /ads/accounts`."
+          },
+          {
             "name": "type",
             "in": "query",
             "schema": {
@@ -38244,6 +38262,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "ad_account_id": {
+                            "type": ["string", "null"],
+                            "example": "act_1234567890",
+                            "description": "The ad account it belongs to. Null on an old row synced before accounts were stored."
+                          },
                           "id": {
                             "type": "integer",
                             "example": 8001
