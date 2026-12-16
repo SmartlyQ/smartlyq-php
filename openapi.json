@@ -1456,7 +1456,7 @@
             "description": "Client idempotency key (X-Request-Id accepted as an alias). Send a fresh key per logical post and REUSE it when retrying that exact call after a timeout / 5xx / connection reset: the retry returns the original post with HTTP 200 and `idempotent_replay: true` instead of creating a duplicate. A key permanently identifies its post in the workspace (deleting the post frees the key). See the Idempotency guide."
           }
         ],
-        "description": "Pass queue_id (instead of scheduled_time) to drop the post into a posting queue's next open slot. Supports evergreen recycling via the optional `recycle` object: each published occurrence automatically schedules the next one until the chain hits its bound.\n\nFacebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page would be at that limit at the post's publish time (Reels published plus Reels already scheduled in the 24 hours before it): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. If a scheduled Reel still hits the limit when it publishes, that account's result fails with `PLATFORM_DAILY_LIMIT_REACHED` and is not retried automatically.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nRequires scope `social:write`.",
+        "description": "Pass queue_id (instead of scheduled_time) to drop the post into a posting queue's next open slot. Supports evergreen recycling via the optional `recycle` object: each published occurrence automatically schedules the next one until the chain hits its bound. In a workspace that needs posts approved, `recycle` is for people who may approve posts: anyone else gets 403 `APPROVAL_REQUIRED` and nothing is created (schedule it without `recycle` to send it for approval).\n\nFacebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page would be at that limit at the post's publish time (Reels published plus Reels already scheduled in the 24 hours before it): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. If a scheduled Reel still hits the limit when it publishes, that account's result fails with `PLATFORM_DAILY_LIMIT_REACHED` and is not retried automatically.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nRequires scope `social:write`.",
         "x-scopes": [
           "social:write"
         ]
@@ -1592,7 +1592,7 @@
         "x-scopes": [
           "social:write"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Update a draft or scheduled post, or a post that failed on every platform (nothing of it is live; saving it makes it a draft again, or scheduled when you send a `scheduled_time`, and stops its automatic retries). Send only the fields you want to change.\n\nA partly published post cannot be updated - it would post its published platforms again - and answers `422 NOT_EDITABLE` saying so. A failed post that is being retried right now answers `409 RETRY_IN_PROGRESS`; nothing is changed.\n\nIf the post will be a scheduled Facebook Reel after the update (`platform_options.facebook.type` set to `reel`), it is checked against Facebook's limit of 30 Reels per Page in 24 hours at its publish time, counting other published and scheduled Reels but not this post itself. A Page that would be over the limit is refused with `422 PLATFORM_DAILY_LIMIT_REACHED` and `details` carrying `account_id`, `limit`, `used` and `next_available_at`; nothing is changed.\n\nA post into community channels that will be scheduled after the edit is checked as on create (`COMMUNITY_POSTING_OFF`, `VALIDATION_ERROR`, `COMMUNITY_AUTHOR_NOT_ALLOWED`, `COMMUNITY_CHANNEL_UNAVAILABLE`); nothing is changed. The post keeps its author, so it may appear from someone else only when its author is the workspace owner or an admin.\n\nRequires scope `social:write`."
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Update a draft or scheduled post, or a post that failed on every platform (nothing of it is live; saving it makes it a draft again, or scheduled when you send a `scheduled_time`, and stops its automatic retries). Send only the fields you want to change. In a workspace that needs posts approved, an edit by someone who may not approve posts (the \"Approve posts\" permission of the person who created the key) is saved as waiting for approval when the post is scheduled, gets a `scheduled_time`, or was already approved: the answer then carries `approval_required: true` and a `message`, and the workspace's reviewers are told. A draft that stays a draft, and an approved post moved to another time only, are saved as usual.\n\nA partly published post cannot be updated - it would post its published platforms again - and answers `422 NOT_EDITABLE` saying so. A failed post that is being retried right now answers `409 RETRY_IN_PROGRESS`; nothing is changed.\n\nIf the post will be a scheduled Facebook Reel after the update (`platform_options.facebook.type` set to `reel`), it is checked against Facebook's limit of 30 Reels per Page in 24 hours at its publish time, counting other published and scheduled Reels but not this post itself. A Page that would be over the limit is refused with `422 PLATFORM_DAILY_LIMIT_REACHED` and `details` carrying `account_id`, `limit`, `used` and `next_available_at`; nothing is changed.\n\nA post into community channels that will be scheduled after the edit is checked as on create (`COMMUNITY_POSTING_OFF`, `VALIDATION_ERROR`, `COMMUNITY_AUTHOR_NOT_ALLOWED`, `COMMUNITY_CHANNEL_UNAVAILABLE`); nothing is changed. The post keeps its author, so it may appear from someone else only when its author is the workspace owner or an admin.\n\nRequires scope `social:write`."
       },
       "delete": {
         "summary": "Delete social post",
@@ -25002,7 +25002,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Edits a post that has ALREADY been published, natively on the platform. Honest per-platform support: Facebook page posts work today; X's edit API is paid-tier-only and Reddit's needs a re-auth scope - those report unsupported per platform instead of failing the call. The SmartlyQ record keeps its original text for multi-platform posts. Requires scope `social:write`.",
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Edits a post that has ALREADY been published (fully or partly), natively on the platform. Honest per-platform support: Facebook page posts work today; X's edit API is paid-tier-only and Reddit's needs a re-auth scope - those report unsupported per platform instead of failing the call. The SmartlyQ record keeps its original text for multi-platform posts. In a workspace that needs posts approved, only someone who may approve posts can edit a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
         "parameters": [
           {
             "name": "post_id",
@@ -25136,7 +25136,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). Requires scope `social:write`.",
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). In a workspace that needs posts approved, only someone who may approve posts can change a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
         "parameters": [
           {
             "name": "post_id",
@@ -48855,6 +48855,14 @@
       "SocialPost": {
         "type": "object",
         "properties": {
+          "approval_required": {
+            "type": "boolean",
+            "description": "Only on PATCH, and only true: the workspace needs posts approved and the edit was saved as waiting for approval (approval_status pending) because the key's person may not approve posts."
+          },
+          "message": {
+            "type": "string",
+            "description": "Present with approval_required: says the post was sent for approval."
+          },
           "id": {
             "type": "integer"
           },
@@ -49060,6 +49068,18 @@
       "SocialPostCreateResult": {
         "type": "object",
         "properties": {
+          "approval_status": {
+            "type": "string",
+            "description": "pending when the post was saved as waiting for approval."
+          },
+          "approval_required": {
+            "type": "boolean",
+            "description": "Only true: the workspace needs posts approved and the post was saved as waiting for approval instead of being published or scheduled, because the key's person may not approve posts."
+          },
+          "message": {
+            "type": "string",
+            "description": "Present with approval_required: says the post was sent for approval."
+          },
           "post_id": {
             "type": "integer"
           },
