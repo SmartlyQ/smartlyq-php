@@ -19305,7 +19305,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Live TikTok creator settings for a connected TikTok account: available privacy levels, whether comments/duet/stitch are disabled, and the account's maximum video duration. TikTok requires surfacing these before showing post options. Requires scope `social:read`.",
+        "description": "Live TikTok creator settings for a connected TikTok account: available privacy levels, whether comments/duet/stitch are disabled, and the account's maximum video duration. TikTok requires surfacing these before showing post options. When TikTok says the account cannot post right now (its daily post limit, a ban, or the app's daily number of posting accounts) the answer is 429 `PLATFORM_RATE_LIMITED` with `details.can_post: false` and a message saying when to try again. Requires scope `social:read`.",
         "parameters": [
           {
             "name": "account_id",
@@ -19359,6 +19359,10 @@
                         },
                         "max_video_post_duration_sec": {
                           "type": "integer"
+                        },
+                        "can_post": {
+                          "type": "boolean",
+                          "description": "true: the account can post now (otherwise the answer is 429)."
                         }
                       }
                     },
@@ -19379,7 +19383,8 @@
                     "comment_disabled": true,
                     "duet_disabled": true,
                     "stitch_disabled": true,
-                    "max_video_post_duration_sec": 1
+                    "max_video_post_duration_sec": 1,
+                    "can_post": true
                   },
                   "meta": {
                     "request_id": "req_9f3a2b1c-7d4e-4a08-b2c6-5e1f8a9d0c34",
@@ -48635,7 +48640,7 @@
       },
       "TikTokPlatformOptions": {
         "type": "object",
-        "description": "TikTok options. TikTok requires the person posting to choose who can see the post, so `visibility` is required for every post that includes TikTok; without it the post is refused with VALIDATION_ERROR. `branded_content` cannot be combined with `visibility: private`.",
+        "description": "TikTok options. TikTok requires the person posting to choose who can see the post, so `visibility` is required for every post that includes TikTok; without it the post is refused with VALIDATION_ERROR. `branded_content` cannot be combined with `visibility: private`. Right before each TikTok post the account's own TikTok settings are read: a `visibility` TikTok does not offer that account fails the post with the choices it does offer, comments, duets and stitches the account switched off stay off, and the post stops when TikTok says the account cannot post right now.",
         "required": [
           "visibility"
         ],
@@ -48644,10 +48649,11 @@
             "type": "string",
             "enum": [
               "public",
+              "followers",
               "friends",
               "private"
             ],
-            "description": "Who can view: everyone, friends, or only the account (private)."
+            "description": "Who can view: everyone, followers, friends, or only the account (private). A private TikTok account offers followers instead of everyone; GET /social/accounts/{account_id}/tiktok/creator-info lists each account's choices."
           },
           "type": {
             "type": "string",
