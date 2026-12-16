@@ -23740,7 +23740,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Instagram's daily content-publishing quota for this account: total, remaining, and whether a publish would be allowed right now. Requires scope `social:read`.",
+        "description": "Instagram's own publishing limit for this account, as Instagram reports it: how many posts it allows in any 24 hours (`quota_total`), how many are left (`quota_remaining`), and whether a publish would be allowed right now. Every Instagram post checks the same limit first. When Instagram does not return the numbers, this answers an error instead of a guess. Requires scope `social:read`.",
         "parameters": [
           {
             "name": "account_id",
@@ -23792,8 +23792,8 @@
                   "success": true,
                   "data": {
                     "account_id": 128,
-                    "quota_total": 42,
-                    "quota_remaining": 93,
+                    "quota_total": 50,
+                    "quota_remaining": 47,
                     "can_publish": true
                   },
                   "meta": {
