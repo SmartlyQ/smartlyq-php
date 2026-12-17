@@ -36358,6 +36358,12 @@
                     },
                     "description": "Up to 4 links shown under the ad, each with its own label (at most 60 characters). For all ads of this call; single image or video ads only, without a story version or cards."
                   },
+                  "display_link": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "example.com/spring",
+                    "description": "The short address shown on the ad instead of the link, such as `example.com/spring` (at most 100 characters, one line). For all ads of this call; Meta asks that it match the page the ad opens. Video ads without a story version show none: a call with only such ads is refused, and a mix says so in `warnings`."
+                  },
                   "page_id": {
                     "type": "string",
                     "example": "1234567890",
@@ -37423,6 +37429,14 @@
                           },
                           "description": "Meta: its sitelinks, in the shape PATCH takes, also when its content cannot be shown. Empty: none. Null when Meta did not show them."
                         },
+                        "display_link": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "example.com/spring",
+                          "description": "Meta: the short address shown on the ad, in the shape PATCH takes. Empty: none set, so Meta shows the bare domain. Null when Meta did not show it."
+                        },
                         "id": {
                           "type": "integer",
                           "example": 7001
@@ -37651,7 +37665,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- Meta keeps one headline, primary text and description on an ad with a story version, a video or a carousel. When the ad has several and you did not send the one to keep, the change is refused and nothing is lost. To keep them all, add the story version as a second ad.\n- `cards` replaces the whole content with a carousel.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
+        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- Meta keeps one headline, primary text and description on an ad with a story version, a video or a carousel. When the ad has several and you did not send the one to keep, the change is refused and nothing is lost. To keep them all, add the story version as a second ad.\n- `cards` replaces the whole content with a carousel.\n- `display_link` sets the short address shown on the ad; send it empty to remove it.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
@@ -37692,6 +37706,12 @@
                       }
                     },
                     "description": "Replaces the ad's sitelinks with up to 4 (labels at most 60 characters); an empty list removes them; leave it out to keep them, also more than 4 set in Ads Manager. Single image or video ads only."
+                  },
+                  "display_link": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "example.com/spring",
+                    "description": "Replaces the short address shown on the ad, such as `example.com/spring` (at most 100 characters, one line); an empty string removes it; leave it out to keep it. When `destination_url` moves to another site, the old one is dropped unless you send a new one. Video ads without a story version show none."
                   },
                   "name": {
                     "type": "string",
