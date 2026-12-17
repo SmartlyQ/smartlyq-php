@@ -1226,7 +1226,7 @@
         "x-scopes": [
           "social:write"
         ],
-        "description": "Facebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page is already at that limit (Reels published in the last 24 hours plus Reels already scheduled inside that window): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. Check first with `GET /social/accounts/{account_id}/facebook/reel-limit`.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nRequires scope `social:write`."
+        "description": "Facebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page is already at that limit (Reels published in the last 24 hours plus Reels already scheduled inside that window): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. Check first with `GET /social/accounts/{account_id}/facebook/reel-limit`.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nA scheduled post is refused with `422 SCHEDULE_LIMIT_REACHED` when one of its accounts already has its daily posting cap of posts scheduled or sent in the 24 hours up to `scheduled_time` (`details.account_id`, `details.limit`). Nothing is created. See [Posting caps](/guides/rate-limiting#posting-caps).\n\nRequires scope `social:write`."
       },
       "get": {
         "summary": "List social posts",
@@ -1456,7 +1456,7 @@
             "description": "Client idempotency key (X-Request-Id accepted as an alias). Send a fresh key per logical post and REUSE it when retrying that exact call after a timeout / 5xx / connection reset: the retry returns the original post with HTTP 200 and `idempotent_replay: true` instead of creating a duplicate. A key permanently identifies its post in the workspace (deleting the post frees the key). See the Idempotency guide."
           }
         ],
-        "description": "Pass queue_id (instead of scheduled_time) to drop the post into a posting queue's next open slot. Supports evergreen recycling via the optional `recycle` object: each published occurrence automatically schedules the next one until the chain hits its bound. In a workspace that needs posts approved, `recycle` is for people who may approve posts: anyone else gets 403 `APPROVAL_REQUIRED` and nothing is created (schedule it without `recycle` to send it for approval).\n\nFacebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page would be at that limit at the post's publish time (Reels published plus Reels already scheduled in the 24 hours before it): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. If a scheduled Reel still hits the limit when it publishes, that account's result fails with `PLATFORM_DAILY_LIMIT_REACHED` and is not retried automatically.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nRequires scope `social:write`.",
+        "description": "Pass queue_id (instead of scheduled_time) to drop the post into a posting queue's next open slot. Supports evergreen recycling via the optional `recycle` object: each published occurrence automatically schedules the next one until the chain hits its bound. In a workspace that needs posts approved, `recycle` is for people who may approve posts: anyone else gets 403 `APPROVAL_REQUIRED` and nothing is created (schedule it without `recycle` to send it for approval).\n\nFacebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page would be at that limit at the post's publish time (Reels published plus Reels already scheduled in the 24 hours before it): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. If a scheduled Reel still hits the limit when it publishes, that account's result fails with `PLATFORM_DAILY_LIMIT_REACHED` and is not retried automatically.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nA scheduled post is refused with `422 SCHEDULE_LIMIT_REACHED` when one of its accounts already has its daily posting cap of posts scheduled or sent in the 24 hours up to `scheduled_time` (`details.account_id`, `details.limit`). Nothing is created. See [Posting caps](/guides/rate-limiting#posting-caps).\n\nRequires scope `social:write`.",
         "x-scopes": [
           "social:write"
         ]
@@ -40066,6 +40066,308 @@
         "x-scopes": [
           "ads:write"
         ]
+      }
+    },
+    "/ads/results": {
+      "get": {
+        "summary": "Rank results over any dates or all time",
+        "operationId": "getAdResults",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "act_1234567890"
+            },
+            "description": "A Meta ad account this workspace tracks. Default: its default one."
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ad",
+                "ad_set",
+                "campaign"
+              ],
+              "default": "ad"
+            },
+            "description": "What to rank."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-01-01"
+            },
+            "description": "With `date_to`. Leave both out for all time."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-31"
+            },
+            "description": "With `date_from`."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "purchase_value",
+                "purchases",
+                "spend",
+                "leads",
+                "roas",
+                "impressions",
+                "clicks"
+              ],
+              "default": "purchase_value"
+            },
+            "description": "Highest first."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "How many to list."
+          },
+          {
+            "name": "campaign_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only this campaign (our id)."
+          },
+          {
+            "name": "ad_set_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only this ad set (our id)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "example": 11264,
+                                "description": "Our id (as in `GET /ads/ads`, `/ad-sets`, `/campaigns`); null when it is not synced here."
+                              },
+                              "platform_id": {
+                                "type": "string",
+                                "example": "120203261371440519",
+                                "description": "Meta's id."
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "New Course - Vertical Video"
+                              },
+                              "campaign_name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "For ads and ad sets."
+                              },
+                              "ad_set_name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "For ads."
+                              },
+                              "spend": {
+                                "type": "number",
+                                "example": 67.15,
+                                "description": "In the ad account currency."
+                              },
+                              "impressions": {
+                                "type": "integer",
+                                "example": 15000
+                              },
+                              "clicks": {
+                                "type": "integer",
+                                "example": 300
+                              },
+                              "purchases": {
+                                "type": "integer",
+                                "example": 211
+                              },
+                              "purchase_value": {
+                                "type": "number",
+                                "example": 9917.0,
+                                "description": "Sales value Meta attributes to it, in the ad account currency."
+                              },
+                              "leads": {
+                                "type": "integer",
+                                "example": 0
+                              },
+                              "roas": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 147.68,
+                                "description": "purchase_value / spend; null without spend."
+                              },
+                              "cost_per_purchase": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 0.32
+                              }
+                            }
+                          }
+                        },
+                        "summary": {
+                          "type": "object",
+                          "properties": {
+                            "ad_account_id": {
+                              "type": "string"
+                            },
+                            "level": {
+                              "type": "string",
+                              "enum": [
+                                "ad",
+                                "ad_set",
+                                "campaign"
+                              ]
+                            },
+                            "sort": {
+                              "type": "string"
+                            },
+                            "period": {
+                              "type": "string",
+                              "enum": [
+                                "all_time",
+                                "dates"
+                              ]
+                            },
+                            "date_from": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "The first day Meta had results for (all time), or the date sent."
+                            },
+                            "date_to": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "rows_with_results": {
+                              "type": "integer",
+                              "description": "How many Meta returned in all."
+                            },
+                            "totals": {
+                              "type": "object",
+                              "properties": {
+                                "spend": {
+                                  "type": "number",
+                                  "example": 67.15,
+                                  "description": "In the ad account currency."
+                                },
+                                "impressions": {
+                                  "type": "integer",
+                                  "example": 15000
+                                },
+                                "clicks": {
+                                  "type": "integer",
+                                  "example": 300
+                                },
+                                "purchases": {
+                                  "type": "integer",
+                                  "example": 211
+                                },
+                                "purchase_value": {
+                                  "type": "number",
+                                  "example": 9917.0,
+                                  "description": "Sales value Meta attributes to it, in the ad account currency."
+                                },
+                                "leads": {
+                                  "type": "integer",
+                                  "example": 0
+                                },
+                                "roas": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "example": 147.68,
+                                  "description": "purchase_value / spend; null without spend."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "ads:read"
+        ],
+        "description": "A Meta ad account's ads, ad sets or campaigns, ranked, over any dates or all time. Read live from Meta, so it answers questions like \"the top 10 ads by lifetime sales\": the rows of `GET /ads/ads`, `/ad-sets` and `/campaigns` carry a fixed 28-day total.\n\n- **Period:** leave `date_from` and `date_to` out for all time (everything Meta keeps, up to 37 months), or send both.\n- **Ranking:** `sort` (default `purchase_value`), `limit` 1-100 (default 10). `summary.totals` covers every row Meta returned, not only the ones listed.\n- **Scope:** an ad account this workspace tracks (default: its default one), optionally one `campaign_id` or `ad_set_id` (our ids).\n\nPurchases, purchase value and leads are counted as in the other ads endpoints. Meta only; nothing is changed. Requires scope `ads:read`."
       }
     },
     "/ads/analytics": {

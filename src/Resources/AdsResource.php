@@ -584,6 +584,19 @@ class AdsResource
     }
 
     /**
+     * Rank results over any dates or all time
+     *
+     * GET /ads/results
+     */
+    public function getResults(array $query = [], array $options = []): array
+    {
+        return $this->client->request('GET', '/ads/results', [
+            'query' => $query,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Ads performance analytics
      *
      * GET /ads/analytics

@@ -375,6 +375,13 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/ads/sync'], $this->calls[0]);
     }
 
+    public function test_ads_getResults(): void
+    {
+        $sq = $this->client();
+        $sq->ads->getResults();
+        $this->assertSame(['method' => 'GET', 'path' => '/ads/results'], $this->calls[0]);
+    }
+
     public function test_ads_analytics(): void
     {
         $sq = $this->client();

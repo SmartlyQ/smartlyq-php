@@ -154,6 +154,7 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->listAuditLog($query?)` | `GET /ads/audit-log` | List audit log entries |
 | `$sq->ads->audienceEstimate($body)` | `POST /ads/estimate` | Audience-size estimate |
 | `$sq->ads->syncAccounts()` | `POST /ads/sync` | Trigger an account sync |
+| `$sq->ads->getResults($query?)` | `GET /ads/results` | Rank results over any dates or all time |
 | `$sq->ads->analytics($query?)` | `GET /ads/analytics` | Ads performance analytics |
 | `$sq->ads->targetingSearch($query?)` | `GET /ads/targeting-search` | Search Meta interest targeting |
 | `$sq->ads->listPages($query?)` | `GET /ads/pages` | List the Facebook Pages of an ad account |
