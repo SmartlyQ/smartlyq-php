@@ -116,6 +116,13 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/ads/campaigns/test-id/duplicate'], $this->calls[0]);
     }
 
+    public function test_ads_createAdSet(): void
+    {
+        $sq = $this->client();
+        $sq->ads->createAdSet('test-id', []);
+        $this->assertSame(['method' => 'POST', 'path' => '/ads/campaigns/test-id/ad-sets'], $this->calls[0]);
+    }
+
     public function test_ads_archiveCampaign(): void
     {
         $sq = $this->client();
@@ -179,10 +186,10 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/ads/ad-sets/test-id/duplicate'], $this->calls[0]);
     }
 
-    public function test_ads_createSet(): void
+    public function test_ads_createAdSetAds(): void
     {
         $sq = $this->client();
-        $sq->ads->createSet('test-id', []);
+        $sq->ads->createAdSetAds('test-id', []);
         $this->assertSame(['method' => 'POST', 'path' => '/ads/ad-sets/test-id/ads'], $this->calls[0]);
     }
 

@@ -1893,9 +1893,9 @@
                   "depth": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 100,
+                    "maximum": 30,
                     "default": 10,
-                    "description": "Number of results to fetch."
+                    "description": "Number of results to fetch, up to 30 (Google shows at most 3 pages without signing in). A higher value is treated as 30."
                   }
                 }
               }
@@ -35182,6 +35182,284 @@
           "ads:write"
         ],
         "description": "Requires scope `ads:write`."
+      }
+    },
+    "/ads/campaigns/{id}/ad-sets": {
+      "post": {
+        "summary": "Add an ad set to a campaign",
+        "operationId": "createAdSet",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Campaign ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "from_ad_set_id"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Spring sale - Spain 35-55",
+                    "description": "Name of the new ad set."
+                  },
+                  "from_ad_set_id": {
+                    "type": "integer",
+                    "example": 7001,
+                    "description": "One of this campaign's ad sets (its `id` from `GET /ads/ad-sets`). The new ad set starts with its settings."
+                  },
+                  "copy_ads": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also copy that ad set's ads, up to 3. With more, the ad set is added without them and `warnings` says so."
+                  },
+                  "budget_amount": {
+                    "type": "number",
+                    "example": 15,
+                    "description": "Only when the campaign's budget is on its ad sets: the new ad set's budget. Left out, it keeps the budget of the ad set it starts from."
+                  },
+                  "targeting": {
+                    "type": "object",
+                    "description": "Only the parts to change.",
+                    "properties": {
+                      "locations": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "Greece",
+                          "Cyprus"
+                        ],
+                        "description": "Countries, by name or two-letter code. Replaces every place the ad set has now."
+                      },
+                      "age_min": {
+                        "type": "integer",
+                        "example": 25,
+                        "description": "18 to 65."
+                      },
+                      "age_max": {
+                        "type": "integer",
+                        "example": 55,
+                        "description": "18 to 65; 65 means 65 and over."
+                      },
+                      "gender": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "male",
+                          "female"
+                        ],
+                        "example": "all"
+                      },
+                      "languages": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "Greek"
+                        ],
+                        "description": "Empty list: all languages."
+                      },
+                      "interests": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "example": [
+                          "Digital marketing"
+                        ],
+                        "description": "Names, or {id, name} from `GET /ads/targeting-search`. Empty list: none."
+                      },
+                      "devices": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "mobile"
+                        ],
+                        "description": "`desktop`, `mobile`, `tablet`. Empty list: all."
+                      },
+                      "custom_audiences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "23840000000000001"
+                        ],
+                        "description": "Reach only these saved audiences: `platform_audience_id` from `GET /ads/audiences`. Empty list: none."
+                      },
+                      "excluded_custom_audiences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "23840000000000002"
+                        ],
+                        "description": "Never reach these saved audiences. Empty list: none."
+                      },
+                      "advantage_audience": {
+                        "type": "boolean",
+                        "example": false,
+                        "description": "Advantage+ audience. When on, Meta treats ages, gender and interests as suggestions."
+                      }
+                    }
+                  },
+                  "placements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "fb_feed",
+                        "ig_feed",
+                        "fb_stories",
+                        "fb_reels",
+                        "ig_stories",
+                        "ig_reels",
+                        "ig_explore",
+                        "audience_network",
+                        "messenger",
+                        "marketplace",
+                        "right_column",
+                        "search",
+                        "video_feeds"
+                      ]
+                    },
+                    "example": [
+                      "fb_feed",
+                      "ig_feed",
+                      "fb_stories"
+                    ],
+                    "description": "Where the ads show. Replaces the placements it has now. Empty list: Meta's automatic placements. `fb_*` are Facebook (`fb_stories`, `fb_reels`: Facebook Stories and Reels), `ig_*` Instagram (`ig_feed`, `ig_stories`, `ig_reels`, `ig_explore`)."
+                  },
+                  "bid_strategy": {
+                    "type": "string",
+                    "enum": [
+                      "highest_volume",
+                      "highest_value",
+                      "cost_cap",
+                      "bid_cap",
+                      "roas_goal"
+                    ],
+                    "example": "cost_cap",
+                    "description": "`cost_cap` and `bid_cap` need `bid_amount`; `roas_goal` needs `roas_target`. `roas_goal` and `highest_value` need a pixel tracking purchases. When the budget is on the campaign, Meta does not let the campaign switch to `roas_goal`: move the budget to the ad sets first, or make a new campaign with the ROAS goal."
+                  },
+                  "bid_amount": {
+                    "type": "number",
+                    "example": 7.5,
+                    "description": "In the ad account's currency. Alone, it changes the amount of the cap the ad set has."
+                  },
+                  "roas_target": {
+                    "type": "number",
+                    "example": 2,
+                    "description": "2 means twice the ad spend back."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added, paused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 7002,
+                          "description": "The new ad set."
+                        },
+                        "platform_adset_id": {
+                          "type": "string",
+                          "example": "120200000000000001"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "paused"
+                          ]
+                        },
+                        "ads_copied": {
+                          "type": "boolean",
+                          "description": "Whether the ads of the ad set it started from were copied with it."
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-scopes": [
+          "ads:write"
+        ],
+        "description": "Adds an ad set to a Meta campaign. It starts as a paused copy of one of the campaign's ad sets (`from_ad_set_id`), because Meta ties an ad set's goal settings (what it optimizes for, its pixel, Page or lead form) to the campaign. It then takes `name` and the changes you send, with the same rules as `PATCH /ads/ad-sets/{id}`.\n\n- **Ads:** `copy_ads: true` also copies that ad set's ads, up to 3; with more, it is added without them and `warnings` says so. Add ads with `POST /ads/ad-sets/{id}/ads`.\n- **Budget:** `budget_amount` only when the campaign's budget is on its ad sets.\n- **Always paused:** turn it on with `POST /ads/ad-sets/{id}/resume`.\n\nEverything is checked before Meta is called. If Meta refuses a later step, the ad set stays on Meta, paused: the error names what was not changed and `error.details.id` is the new ad set, so you can finish it with `PATCH /ads/ad-sets/{id}`. Get the campaign `id` from `GET /ads/campaigns`. Requires scope `ads:write`."
       }
     },
     "/ads/campaigns/{id}/archive": {

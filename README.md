@@ -117,6 +117,7 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->pauseCampaign($id, $body?)` | `POST /ads/campaigns/{id}/pause` | Pause a campaign |
 | `$sq->ads->resumeCampaign($id, $body?)` | `POST /ads/campaigns/{id}/resume` | Resume a campaign |
 | `$sq->ads->duplicateCampaign($id)` | `POST /ads/campaigns/{id}/duplicate` | Duplicate a campaign |
+| `$sq->ads->createAdSet($id, $body)` | `POST /ads/campaigns/{id}/ad-sets` | Add an ad set to a campaign |
 | `$sq->ads->archiveCampaign($id)` | `POST /ads/campaigns/{id}/archive` | Archive a campaign |
 | `$sq->ads->bulkCampaignStatus($body)` | `POST /ads/campaigns/bulk-status` | Bulk pause/resume campaigns |
 | `$sq->ads->listSets($query?)` | `GET /ads/ad-sets` | List ad sets |
@@ -126,7 +127,7 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->pauseSet($id, $body?)` | `POST /ads/ad-sets/{id}/pause` | Pause an ad set |
 | `$sq->ads->resumeSet($id, $body?)` | `POST /ads/ad-sets/{id}/resume` | Resume an ad set |
 | `$sq->ads->duplicateSet($id)` | `POST /ads/ad-sets/{id}/duplicate` | Duplicate an ad set |
-| `$sq->ads->createSet($id, $body)` | `POST /ads/ad-sets/{id}/ads` | Add ads to an ad set |
+| `$sq->ads->createAdSetAds($id, $body)` | `POST /ads/ad-sets/{id}/ads` | Add ads to an ad set |
 | `$sq->ads->getLaunch($id)` | `GET /ads/launches/{id}` | Get an ad launch |
 | `$sq->ads->archiveSet($id)` | `POST /ads/ad-sets/{id}/archive` | Archive an ad set |
 | `$sq->ads->list($query?)` | `GET /ads/ads` | List ads |

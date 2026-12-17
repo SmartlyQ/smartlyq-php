@@ -117,6 +117,19 @@ class AdsResource
     }
 
     /**
+     * Add an ad set to a campaign
+     *
+     * POST /ads/campaigns/{id}/ad-sets
+     */
+    public function createAdSet(string $id, array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/ads/campaigns/' . rawurlencode($id) . '/ad-sets', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Archive a campaign
      *
      * POST /ads/campaigns/{id}/archive
@@ -234,7 +247,7 @@ class AdsResource
      *
      * POST /ads/ad-sets/{id}/ads
      */
-    public function createSet(string $id, array $body, array $options = []): array
+    public function createAdSetAds(string $id, array $body, array $options = []): array
     {
         return $this->client->request('POST', '/ads/ad-sets/' . rawurlencode($id) . '/ads', [
             'body' => $body,
