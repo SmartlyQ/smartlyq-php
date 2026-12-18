@@ -25269,6 +25269,201 @@
         ]
       }
     },
+    "/social/posts/{post_id}/youtube-metadata": {
+      "get": {
+        "summary": "Get YouTube metadata",
+        "operationId": "getPostYoutubeMetadata",
+        "tags": [
+          "Social"
+        ],
+        "description": "The YouTube video's current title, description, tags and settings, read live from YouTube, for a post published through SmartlyQ or a video POST /social/posts/sync-external imported (status `external`). Read it before POST /social/posts/{post_id}/update-metadata: that call replaces the tag list whole, so to add a tag send the current `tags` plus the new one. A video with no tags returns an empty list. `limits` gives what update-metadata accepts. Your own post, or any post in the workspace when the key's creator is the owner or an admin. Requires scope `social:read`.",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Post id with a YouTube leg."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The video's current details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "post_id": {
+                          "type": "integer"
+                        },
+                        "video_id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "category_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "default_language": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "published_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "channel_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "channel_title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "thumbnail_url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "has_custom_thumbnail": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "duration_seconds": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "privacy_status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "made_for_kids": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "limits": {
+                          "type": "object",
+                          "properties": {
+                            "title_max_chars": {
+                              "type": "integer"
+                            },
+                            "description_max_chars": {
+                              "type": "integer"
+                            },
+                            "tags_max": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "post_id": 3407,
+                    "video_id": "abcDEF12345",
+                    "url": "https://www.youtube.com/watch?v=abcDEF12345",
+                    "title": "A lamp for every desk",
+                    "description": "Everything you need to know about the launch.",
+                    "tags": [
+                      "lamp",
+                      "desk"
+                    ],
+                    "category_id": "24",
+                    "default_language": "en",
+                    "published_at": "2026-11-22T13:08:52Z",
+                    "channel_id": "UC0000000000000000000000",
+                    "channel_title": "Lamp shop",
+                    "thumbnail_url": "https://i.ytimg.com/vi/abcDEF12345/sddefault.jpg",
+                    "has_custom_thumbnail": true,
+                    "duration_seconds": 59,
+                    "privacy_status": "public",
+                    "made_for_kids": false,
+                    "limits": {
+                      "title_max_chars": 100,
+                      "description_max_chars": 5000,
+                      "tags_max": 60
+                    }
+                  },
+                  "meta": {
+                    "request_id": "req_9f3a2b1c-7d4e-4a08-b2c6-5e1f8a9d0c34",
+                    "timestamp": "2026-12-18T09:41:22Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/PlatformRejected"
+          }
+        },
+        "x-scopes": [
+          "social:read"
+        ]
+      }
+    },
     "/social/posts/sync-external": {
       "post": {
         "summary": "Sync external posts",

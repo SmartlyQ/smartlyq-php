@@ -579,6 +579,7 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->social->xUnretweet($accountId, $tweetId)` | `DELETE /social/accounts/{account_id}/x/retweets/{tweet_id}` | Undo retweet |
 | `$sq->social->editPublishedPost($postId, $body)` | `POST /social/posts/{post_id}/edit` | Edit published post |
 | `$sq->social->updatePostMetadata($postId, $body)` | `POST /social/posts/{post_id}/update-metadata` | Update YouTube metadata |
+| `$sq->social->getPostYoutubeMetadata($postId)` | `GET /social/posts/{post_id}/youtube-metadata` | Get YouTube metadata |
 | `$sq->social->syncExternalPosts($body)` | `POST /social/posts/sync-external` | Sync external posts |
 | `$sq->social->accountInsights($accountId)` | `GET /social/accounts/{account_id}/insights` | Live account insights |
 | `$sq->social->gmbLocations($accountId, $query?)` | `GET /social/accounts/{account_id}/gmb/locations` | List Google locations |

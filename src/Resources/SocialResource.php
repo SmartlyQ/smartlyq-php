@@ -743,6 +743,18 @@ class SocialResource
     }
 
     /**
+     * Get YouTube metadata
+     *
+     * GET /social/posts/{post_id}/youtube-metadata
+     */
+    public function getPostYoutubeMetadata(string $postId, array $options = []): array
+    {
+        return $this->client->request('GET', '/social/posts/' . rawurlencode($postId) . '/youtube-metadata', [
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Sync external posts
      *
      * POST /social/posts/sync-external

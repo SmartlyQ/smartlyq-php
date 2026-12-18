@@ -2335,6 +2335,13 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/social/posts/test-id/update-metadata'], $this->calls[0]);
     }
 
+    public function test_social_getPostYoutubeMetadata(): void
+    {
+        $sq = $this->client();
+        $sq->social->getPostYoutubeMetadata('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/social/posts/test-id/youtube-metadata'], $this->calls[0]);
+    }
+
     public function test_social_syncExternalPosts(): void
     {
         $sq = $this->client();
