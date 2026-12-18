@@ -35984,7 +35984,39 @@
                           "Greece",
                           "Cyprus"
                         ],
-                        "description": "Countries, by name or two-letter code. Replaces every place the ad set has now."
+                        "description": "Countries, by name or two-letter code. Replaces the countries only: regions, cities, postcodes and places left out stay."
+                      },
+                      "places": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AdPlace"
+                        },
+                        "example": [
+                          {
+                            "type": "city",
+                            "key": "689194",
+                            "radius": 25,
+                            "distance_unit": "kilometer"
+                          },
+                          {
+                            "type": "region",
+                            "key": "1019"
+                          }
+                        ],
+                        "description": "Regions, cities and postcodes, from `GET /ads/targeting-search?type=places`. Replaces the ones it has now. Countries go in `locations`. Empty list: none."
+                      },
+                      "excluded_places": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AdPlace"
+                        },
+                        "example": [
+                          {
+                            "type": "zip",
+                            "key": "ES:28001"
+                          }
+                        ],
+                        "description": "Places left out (countries too), for example a city inside a country it reaches. Replaces the ones it has now. Empty list: none."
                       },
                       "age_min": {
                         "type": "integer",
@@ -36655,6 +36687,26 @@
                           },
                           "description": "Meta: the languages it targets, Meta's number (`targeting.locales`) with its name. Empty: every language. A name shows as `#39` when Meta did not give the list."
                         },
+                        "places": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "$ref": "#/components/schemas/AdPlace"
+                          },
+                          "description": "Meta: the regions, cities and postcodes it reaches, with names, as `targeting.places` takes them. Its countries are in `targeting.geo_locations.countries`. Null when Meta could not be read."
+                        },
+                        "excluded_places": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "$ref": "#/components/schemas/AdPlace"
+                          },
+                          "description": "Meta: the places it leaves out, countries too. Null when Meta could not be read."
+                        },
                         "other_placements": {
                           "type": ["boolean","null"],
                           "example": false,
@@ -36854,7 +36906,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Changes a Meta ad set: its name, budget, who it reaches, where it shows and how it bids. Send only what should change; everything else, also what was set up in Ads Manager, stays. The ad set stays on or off as it is.\n\n- **Budget:** only an ad set with its own budget takes `budget_amount`. When the campaign holds the budget, change it with `PATCH /ads/campaigns/{id}`. At most 4 budget changes an hour; past that the call answers 429 `EDIT_COOLDOWN` with `error.details.retry_after` (seconds) and a `Retry-After` header.\n- **Targeting:** each part you send replaces that part. An empty list removes it. Places are countries only. Something Meta does not know is refused, and then nothing is changed.\n- **Bidding:** when the campaign holds the budget, all its ad sets share one `bid_strategy`, so it can be changed here only if this is the campaign's only ad set.\n\nChanging a running ad set can start its learning phase again. Read `GET /ads/ad-sets/{id}` afterwards to confirm. Dates are changed on the campaign. Requires scope `ads:write`.",
+        "description": "Changes a Meta ad set: its name, budget, who it reaches, where it shows and how it bids. Send only what should change; everything else, also what was set up in Ads Manager, stays. The ad set stays on or off as it is.\n\n- **Budget:** only an ad set with its own budget takes `budget_amount`. When the campaign holds the budget, change it with `PATCH /ads/campaigns/{id}`. At most 4 budget changes an hour; past that the call answers 429 `EDIT_COOLDOWN` with `error.details.retry_after` (seconds) and a `Retry-After` header.\n- **Targeting:** each part you send replaces that part. An empty list removes it. Something Meta does not know is refused, and then nothing is changed.\n- **Places:** `locations` replaces the countries, `places` the regions, cities and postcodes, `excluded_places` the places left out; each leaves the others as they are, and so do addresses set up in Ads Manager. Find places with `GET /ads/targeting-search?type=places`. An ad set needs at least one place. A city can reach 17 to 80 km or 10 to 50 miles around it; at most 200 regions, 250 cities and 2,500 postcodes.\n- **Bidding:** when the campaign holds the budget, all its ad sets share one `bid_strategy`, so it can be changed here only if this is the campaign's only ad set.\n\nChanging a running ad set can start its learning phase again. Read `GET /ads/ad-sets/{id}` afterwards to confirm. Dates are changed on the campaign. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
@@ -36895,7 +36947,39 @@
                           "Greece",
                           "Cyprus"
                         ],
-                        "description": "Countries, by name or two-letter code. Replaces every place the ad set has now."
+                        "description": "Countries, by name or two-letter code. Replaces the countries only: regions, cities, postcodes and places left out stay."
+                      },
+                      "places": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AdPlace"
+                        },
+                        "example": [
+                          {
+                            "type": "city",
+                            "key": "689194",
+                            "radius": 25,
+                            "distance_unit": "kilometer"
+                          },
+                          {
+                            "type": "region",
+                            "key": "1019"
+                          }
+                        ],
+                        "description": "Regions, cities and postcodes, from `GET /ads/targeting-search?type=places`. Replaces the ones it has now. Countries go in `locations`. Empty list: none."
+                      },
+                      "excluded_places": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AdPlace"
+                        },
+                        "example": [
+                          {
+                            "type": "zip",
+                            "key": "ES:28001"
+                          }
+                        ],
+                        "description": "Places left out (countries too), for example a city inside a country it reaches. Replaces the ones it has now. Empty list: none."
                       },
                       "age_min": {
                         "type": "integer",
@@ -41381,7 +41465,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Type-ahead interest lookup for building a campaign's targeting.interests array. Meta only. Minimum 3 characters. Requires scope `ads:read`.",
+        "description": "Type-ahead lookup on Meta. Interests (the default) for a campaign's `targeting.interests`, from 3 characters. With `type=places`: countries, regions, cities and postcodes for `targeting.places` and `targeting.excluded_places` on `PATCH /ads/ad-sets/{id}`, from 2 characters; send the `type` and `key` of a result back as they are. Requires scope `ads:read`.",
         "parameters": [
           {
             "name": "q",
@@ -41391,11 +41475,22 @@
               "type": "string",
               "example": "fitness"
             }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["interests", "places"],
+              "default": "interests"
+            },
+            "description": "What to search: interests, or places to reach or leave out."
           }
         ],
         "responses": {
           "200": {
-            "description": "Matching interests",
+            "description": "Matching interests or places",
             "content": {
               "application/json": {
                 "schema": {
@@ -41430,6 +41525,21 @@
                               "path": {
                                 "type": "string",
                                 "example": "Interests › Fitness and wellness"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["country", "region", "city", "zip"],
+                                "description": "Places only, with `key` and `in`; interests have `id`, `audience_size` and `path`."
+                              },
+                              "key": {
+                                "type": "string",
+                                "example": "689194",
+                                "description": "Places only: Meta's key, as `targeting.places` takes it."
+                              },
+                              "in": {
+                                "type": "string",
+                                "example": "Comunidad de Madrid, Spain",
+                                "description": "Places only: where it is."
                               }
                             }
                           }
@@ -48927,6 +49037,52 @@
       }
     },
     "schemas": {
+      "AdPlace": {
+        "type": "object",
+        "required": [
+          "type",
+          "key"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "country",
+              "region",
+              "city",
+              "zip"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "689194",
+            "description": "A country's two-letter code (ES); Meta's number for a region or city; a postcode with its country (US:94304)."
+          },
+          "name": {
+            "type": "string",
+            "example": "Madrid",
+            "description": "In answers only; ignored when sent."
+          },
+          "in": {
+            "type": "string",
+            "example": "Comunidad de Madrid, ES",
+            "description": "In answers only: where it is."
+          },
+          "radius": {
+            "type": "integer",
+            "example": 25,
+            "description": "Cities only: also this far around the city, 17 to 80 km or 10 to 50 miles. Leave out for the city alone."
+          },
+          "distance_unit": {
+            "type": "string",
+            "enum": [
+              "kilometer",
+              "mile"
+            ],
+            "description": "Sent with `radius`."
+          }
+        }
+      },
       "WhatsAppSandboxSession": {
         "type": "object",
         "properties": {
