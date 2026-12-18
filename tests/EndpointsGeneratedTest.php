@@ -1789,6 +1789,27 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'POST', 'path' => '/seo/serp'], $this->calls[0]);
     }
 
+    public function test_seo_youtubeSerp(): void
+    {
+        $sq = $this->client();
+        $sq->seo->youtubeSerp([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/seo/youtube-serp'], $this->calls[0]);
+    }
+
+    public function test_seo_youtubeVideo(): void
+    {
+        $sq = $this->client();
+        $sq->seo->youtubeVideo([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/seo/youtube-video'], $this->calls[0]);
+    }
+
+    public function test_seo_youtubeSubtitles(): void
+    {
+        $sq = $this->client();
+        $sq->seo->youtubeSubtitles([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/seo/youtube-subtitles'], $this->calls[0]);
+    }
+
     public function test_seo_keywordDifficulty(): void
     {
         $sq = $this->client();

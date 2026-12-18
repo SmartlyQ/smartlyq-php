@@ -42,6 +42,45 @@ class SeoResource
     }
 
     /**
+     * YouTube search results
+     *
+     * POST /seo/youtube-serp
+     */
+    public function youtubeSerp(array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/seo/youtube-serp', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * YouTube video details
+     *
+     * POST /seo/youtube-video
+     */
+    public function youtubeVideo(array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/seo/youtube-video', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * YouTube video transcript
+     *
+     * POST /seo/youtube-subtitles
+     */
+    public function youtubeSubtitles(array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/seo/youtube-subtitles', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * Keyword difficulty
      *
      * POST /seo/keyword-difficulty

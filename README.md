@@ -491,6 +491,9 @@ All methods below are available on the client. Full request/response documentati
 | --- | --- | --- |
 | `$sq->seo->keywordResearch($body)` | `POST /seo/keyword-research` | Keyword research |
 | `$sq->seo->serp($body)` | `POST /seo/serp` | Live SERP lookup |
+| `$sq->seo->youtubeSerp($body)` | `POST /seo/youtube-serp` | YouTube search results |
+| `$sq->seo->youtubeVideo($body)` | `POST /seo/youtube-video` | YouTube video details |
+| `$sq->seo->youtubeSubtitles($body)` | `POST /seo/youtube-subtitles` | YouTube video transcript |
 | `$sq->seo->keywordDifficulty($body)` | `POST /seo/keyword-difficulty` | Keyword difficulty |
 | `$sq->seo->rankedKeywords($body)` | `POST /seo/ranked-keywords` | Ranked keywords (rank tracking) |
 | `$sq->seo->domainOverview($body)` | `POST /seo/domain-overview` | Domain rank overview |

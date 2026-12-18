@@ -2022,6 +2022,548 @@
         ]
       }
     },
+    "/seo/youtube-serp": {
+      "post": {
+        "summary": "YouTube search results",
+        "description": "Live YouTube search results for a phrase: the videos, channels, playlists and ads YouTube shows, in order, with views, channel, length, publish date and a Shorts flag. Use it to see who ranks for a topic and to check where your own videos stand. Charged per block of 20 results (`depth` 20 to 100). YouTube gives no search volume; use POST /seo/keyword-research for Google volumes. Requires scope `seo:read`.",
+        "operationId": "seoYoutubeSerp",
+        "tags": [
+          "SEO"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "maxLength": 700,
+                    "description": "What to search on YouTube."
+                  },
+                  "location": {
+                    "type": "string",
+                    "default": "United States",
+                    "description": "Country or place name, for example Greece."
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "en",
+                    "description": "Language code, for example el."
+                  },
+                  "device": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "mobile"
+                    ],
+                    "default": "desktop",
+                    "description": "Device."
+                  },
+                  "depth": {
+                    "type": "integer",
+                    "minimum": 20,
+                    "maximum": 100,
+                    "default": 20,
+                    "description": "Results to fetch, rounded up to a block of 20 (one charge unit per block). Above 100 is treated as 100."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "YouTube search results in order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "keyword": {
+                          "type": "string"
+                        },
+                        "location": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "results_total": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "description": "type video, paid_video, channel or playlist, with position. Videos carry title, video_id, url, channel_name, channel_id, channel_url, description, views, published, timestamp, duration_seconds, is_live, is_shorts, badges; channels carry name, channel_id, url, video_count, is_verified, description; playlists carry title, playlist_id, url, channel_name, videos_count.",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "results_total": 1200,
+                    "items": [
+                      {
+                        "type": "video",
+                        "position": 1,
+                        "block": null,
+                        "title": "Best desk lamp",
+                        "video_id": "abcDEF12345",
+                        "url": "https://www.youtube.com/watch?v=abcDEF12345",
+                        "channel_name": "Lamp shop",
+                        "channel_id": "UC0000000000000000000000",
+                        "channel_url": "https://www.youtube.com/@lampshop",
+                        "description": "A lamp for every desk.",
+                        "views": 5400,
+                        "published": "2 weeks ago",
+                        "timestamp": "2026-12-01 10:00:00 +00:00",
+                        "duration_seconds": 245,
+                        "is_live": false,
+                        "badges": [
+                          "4K"
+                        ],
+                        "is_shorts": false
+                      }
+                    ],
+                    "keyword": "desk lamp",
+                    "location": "Greece",
+                    "language": "el"
+                  },
+                  "meta": {
+                    "request_id": "req_1a2b3c4d",
+                    "timestamp": "2026-12-18T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-scopes": [
+          "seo:read"
+        ]
+      }
+    },
+    "/seo/youtube-video": {
+      "post": {
+        "summary": "YouTube video details",
+        "description": "Live details of any public YouTube video: title, description, its tags, views, likes, comments, channel and subscribers, category, length and which subtitles exist. Use it to see what competing videos do (their tags and titles). For your own videos, GET /social/posts/{post_id}/youtube-metadata reads the same through your channel connection, free. A video YouTube does not show answers 404. Requires scope `seo:read`.",
+        "operationId": "seoYoutubeVideo",
+        "tags": [
+          "SEO"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "video_id"
+                ],
+                "properties": {
+                  "video_id": {
+                    "type": "string",
+                    "description": "The YouTube video id (the v= value of its link)."
+                  },
+                  "location": {
+                    "type": "string",
+                    "default": "United States",
+                    "description": "Country or place name."
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "en",
+                    "description": "Language code."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The video's details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "video_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "views": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "likes": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "comments": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "channel_name": {
+                          "type": "string"
+                        },
+                        "channel_subscribers": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "The number; null on markets where YouTube shows only a rounded text."
+                        },
+                        "channel_subscribers_text": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The subscriber count as YouTube shows it, in the market's language."
+                        },
+                        "category": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "duration_seconds": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "subtitles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": {
+                                "type": "string"
+                              },
+                              "is_auto_generated": {
+                                "type": "boolean"
+                              },
+                              "is_translatable": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "title": "Best desk lamp",
+                    "video_id": "abcDEF12345",
+                    "url": "https://www.youtube.com/watch?v=abcDEF12345",
+                    "channel_name": "Lamp shop",
+                    "channel_id": "UC0000000000000000000000",
+                    "channel_url": "https://www.youtube.com/@lampshop",
+                    "description": "A lamp for every desk.",
+                    "views": 5400,
+                    "published": "Dec 1, 2026",
+                    "timestamp": "2026-12-01 10:00:00 +00:00",
+                    "duration_seconds": 245,
+                    "is_live": false,
+                    "thumbnail_url": "https://i.ytimg.com/vi/abcDEF12345/maxresdefault.jpg",
+                    "likes": 300,
+                    "comments": 12,
+                    "channel_subscribers": 1200,
+                    "channel_subscribers_text": "1.2K subscribers",
+                    "tags": [
+                      "desk lamp",
+                      "lighting"
+                    ],
+                    "category": "Howto & Style",
+                    "is_embeddable": true,
+                    "subtitles": [
+                      {
+                        "language": "en",
+                        "is_auto_generated": true,
+                        "is_translatable": true
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "req_1a2b3c4d",
+                    "timestamp": "2026-12-18T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-scopes": [
+          "seo:read"
+        ]
+      }
+    },
+    "/seo/youtube-subtitles": {
+      "post": {
+        "summary": "YouTube video transcript",
+        "description": "The transcript (subtitles) of a public YouTube video, line by line with start and end seconds, plus the whole text; optionally translated. Use it to write titles, descriptions and tags from what the video actually says. Requires scope `seo:read`.",
+        "operationId": "seoYoutubeSubtitles",
+        "tags": [
+          "SEO"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "video_id"
+                ],
+                "properties": {
+                  "video_id": {
+                    "type": "string",
+                    "description": "The YouTube video id (the v= value of its link)."
+                  },
+                  "subtitles_language": {
+                    "type": "string",
+                    "description": "Which subtitles to read, as a language code (see `subtitles` in POST /seo/youtube-video). Leave out for the video's own."
+                  },
+                  "translate_to": {
+                    "type": "string",
+                    "description": "Translate the transcript into this language code, for example el."
+                  },
+                  "location": {
+                    "type": "string",
+                    "default": "United States",
+                    "description": "Country or place name."
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "en",
+                    "description": "Language code."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The transcript",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "video_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "language": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "translated_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "line_count": {
+                          "type": "integer"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "number"
+                              },
+                              "end": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "title": "Best desk lamp",
+                    "language": "en",
+                    "translated_to": null,
+                    "line_count": 2,
+                    "text": "Hello. This lamp fits any desk.",
+                    "lines": [
+                      {
+                        "start": 0,
+                        "end": 2,
+                        "text": "Hello."
+                      },
+                      {
+                        "start": 3,
+                        "end": 5,
+                        "text": "This lamp fits any desk."
+                      }
+                    ],
+                    "video_id": "abcDEF12345"
+                  },
+                  "meta": {
+                    "request_id": "req_1a2b3c4d",
+                    "timestamp": "2026-12-18T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-scopes": [
+          "seo:read"
+        ]
+      }
+    },
     "/seo/keyword-difficulty": {
       "post": {
         "summary": "Keyword difficulty",
