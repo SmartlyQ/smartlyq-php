@@ -25141,7 +25141,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). In a workspace that needs posts approved, only someone who may approve posts can change a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). Works for videos posted through SmartlyQ and for videos uploaded straight to YouTube once POST /social/posts/sync-external imported them (they list in GET /social/posts?status=external&platform=youtube). In a workspace that needs posts approved, only someone who may approve posts can change a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
         "parameters": [
           {
             "name": "post_id",
@@ -25276,7 +25276,7 @@
         "tags": [
           "Social"
         ],
-        "description": "On-demand import of posts published natively on the platform (outside SmartlyQ) for one account - facebook, instagram, threads, youtube, tiktok, or a linkedin company page (LinkedIn does not let apps list the posts of a personal profile; those return 422). Imported posts appear in GET /social/posts with status 'external', with analytics snapshots. Discovery is a per-account opt-in: pass enable: true the first time, or the call returns 409. Requires scope `social:write`.",
+        "description": "On-demand import of posts published natively on the platform (outside SmartlyQ) for one account - facebook, instagram, threads, youtube, tiktok, or a linkedin company page (LinkedIn does not let apps list the posts of a personal profile; those return 422). Imported posts appear in GET /social/posts with status 'external', with analytics snapshots. An imported YouTube video's title, description, tags, playlist and thumbnail can then be changed with POST /social/posts/{post_id}/update-metadata. Discovery is a per-account opt-in: pass enable: true the first time, or the call returns 409. Requires scope `social:write`.",
         "requestBody": {
           "required": true,
           "content": {
