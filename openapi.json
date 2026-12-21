@@ -35769,7 +35769,7 @@
         "x-scopes": [
           "ads:write"
         ],
-        "description": "A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. Requires scope `ads:write`."
+        "description": "A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. A campaign that is only a draft here, not on the ad platform, answers 422 `ACTION_FAILED`: open and launch it in Ad Manager first. Requires scope `ads:write`."
       }
     },
     "/ads/campaigns/{id}/resume": {
@@ -35853,7 +35853,7 @@
         "x-scopes": [
           "ads:write"
         ],
-        "description": "Turns on the campaign only. Ads show and spend only when the campaign, the ad set and the ad are all on: a campaign created through this API starts with all three paused, so also call `POST /ads/ad-sets/{id}/resume` and `POST /ads/ads/{id}/resume` (their ids appear after `POST /ads/sync`). A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. Requires scope `ads:write`."
+        "description": "Turns on the campaign only. Ads show and spend only when the campaign, the ad set and the ad are all on: a campaign created through this API starts with all three paused, so also call `POST /ads/ad-sets/{id}/resume` and `POST /ads/ads/{id}/resume` (their ids appear after `POST /ads/sync`). A campaign edited in the last 72 hours is in its learning phase, which pausing or resuming restarts, so the call answers 429 `EDIT_COOLDOWN` (with `error.details.hours_remaining`) unless `confirm_cooldown` is true. A campaign that is only a draft here, not on the ad platform, answers 422 `ACTION_FAILED`: open and launch it in Ad Manager first. Requires scope `ads:write`."
       }
     },
     "/ads/campaigns/{id}/duplicate": {
@@ -36305,7 +36305,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Up to 50 campaign IDs per call. Never all-or-nothing - each id gets its own result, so a partial failure doesn't block the rest. Returns 200 when every id succeeded and 207 when at least one failed, so a client can branch on the status code without parsing the body. Requires scope `ads:write`.",
+        "description": "Up to 50 campaign IDs per call. Never all-or-nothing - each id gets its own result, so a partial failure doesn't block the rest. A draft that is not on the ad platform fails with that reason. Returns 200 when every id succeeded and 207 when at least one failed, so a client can branch on the status code without parsing the body. Requires scope `ads:write`.",
         "requestBody": {
           "required": true,
           "content": {
