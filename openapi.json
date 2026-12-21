@@ -1226,7 +1226,7 @@
         "x-scopes": [
           "social:write"
         ],
-        "description": "Facebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page is already at that limit (Reels published in the last 24 hours plus Reels already scheduled inside that window): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. Check first with `GET /social/accounts/{account_id}/facebook/reel-limit`.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nA scheduled post is refused with `422 SCHEDULE_LIMIT_REACHED` when one of its accounts would go over its daily posting cap in any 24 hours that include `scheduled_time` (posts scheduled or sent before or after it; `details.account_id`, `details.limit`). Nothing is created. See [Posting caps](/guides/rate-limiting#posting-caps).\n\nRequires scope `social:write`."
+        "description": "Facebook allows 30 API-published Reels per Page in a moving 24-hour window. A post whose `platform_options.facebook.type` is `reel` is refused when a selected Page is already at that limit (Reels published in the last 24 hours plus Reels already scheduled inside that window): `422 PLATFORM_DAILY_LIMIT_REACHED`, with `details` carrying `account_id`, `limit`, `used` and `next_available_at`. Nothing is created. Check first with `GET /social/accounts/{account_id}/facebook/reel-limit`.\n\nCommunity channels (`community`, the workspace's own community groups) are checked when the post is created: Communities must be on for the workspace (`403 COMMUNITY_POSTING_OFF`), `platform_options.community` must be well formed (`422 VALIDATION_ERROR`), the post must be allowed to appear from the person in `post_as_user_id` (`422 COMMUNITY_AUTHOR_NOT_ALLOWED`; only the workspace owner and admins may name someone else - see `GET /social/accounts/{account_id}/community/authors`) and each channel and its group must still exist (`422 COMMUNITY_CHANNEL_UNAVAILABLE`, `details.account_id`). Nothing is created. The planner limits are checked when the post goes out (`GET /social/accounts/{account_id}/community/limits`): an account over one fails with `COMMUNITY_LIMIT_REACHED` or `COMMUNITY_DUPLICATE_POST` and is not retried automatically.\n\nA scheduled post is refused with `422 SCHEDULE_LIMIT_REACHED` when one of its accounts would go over its daily posting cap in any 24 hours that include `scheduled_time` (posts scheduled or sent before or after it; `details.account_id`, `details.limit`). Nothing is created. See [Posting caps](/guides/rate-limiting#posting-caps).\n\nRequires scope `social:write`.\n\n**Instagram carousels and videos** publish in the background, because Instagram prepares every file first (often about a minute). The answer comes at once with `status: processing` and a `message`, and each result is `pending` with no `url` yet; when all publishing places are busy it is `scheduled` and starts within a minute or two. When the post also goes to other platforms, all of them are answered this way. Do not create the post again: read `GET /social/posts/{post_id}` until it is `published`, `partially_published` or `failed`, or use the `post.published`, `post.partial` and `post.failed` webhooks. If publishing stops before it finishes, the post fails with `PUBLISH_INTERRUPTED` (an Instagram-only post after about half an hour) and its charge is returned: check the account first, then retry. An Instagram carousel takes 2 to 10 images, videos or both."
       },
       "get": {
         "summary": "List social posts",
@@ -1625,7 +1625,7 @@
         "x-scopes": [
           "social:write"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Requires scope `social:write`."
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. While the post is being published the answer is 409 POST_PUBLISHING and nothing is deleted: wait for the result first. Requires scope `social:write`."
       }
     },
     "/content/rewrite": {
@@ -7281,7 +7281,7 @@
         "x-scopes": [
           "social:write"
         ],
-        "description": "Your own post, or a teammate's when the key's creator is the workspace owner, an admin or an approver (the app lets an approver retry a teammate's post); else 404. Re-publishes the platforms of a post that failed. Only platforms without a published post are retried; a platform that already published is never posted again (asking only for those answers 422 NOTHING_TO_RETRY). One retry runs at a time per post: while one is publishing, another answers 409 RETRY_IN_PROGRESS and publishes nothing - wait for the first to finish, then read the post. Requires scope `social:write`."
+        "description": "Your own post, or a teammate's when the key's creator is the workspace owner, an admin or an approver (the app lets an approver retry a teammate's post); else 404. Re-publishes the platforms of a post that failed. Only platforms without a published post are retried; a platform that already published is never posted again (asking only for those answers 422 NOTHING_TO_RETRY). One retry runs at a time per post: while one is publishing, another answers 409 RETRY_IN_PROGRESS and publishes nothing - wait for the first to finish, then read the post. An Instagram carousel or video is retried in the background: the answer has `status: processing`, so read the post for the result. Requires scope `social:write`."
       }
     },
     "/social/comments": {
@@ -50360,7 +50360,7 @@
           },
           "message": {
             "type": "string",
-            "description": "Present with approval_required: says the post was sent for approval."
+            "description": "Present with approval_required: says the post was sent for approval. Also present when the post publishes in the background: where to read the result."
           },
           "id": {
             "type": "integer"
@@ -50577,14 +50577,14 @@
           },
           "message": {
             "type": "string",
-            "description": "Present with approval_required: says the post was sent for approval."
+            "description": "Present with approval_required: says the post was sent for approval. Also present when the post publishes in the background: where to read the result."
           },
           "post_id": {
             "type": "integer"
           },
           "status": {
             "type": "string",
-            "description": "published | partially_published | failed for publish-now; scheduled for a scheduled post."
+            "description": "published | partially_published | failed for publish-now; processing (or scheduled) for an Instagram carousel or video, which publishes in the background; scheduled for a scheduled post."
           },
           "results": {
             "type": "array",
