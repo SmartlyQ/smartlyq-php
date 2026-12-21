@@ -39883,7 +39883,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Meta only. Standard question fields only (no custom multi-choice/date-picker types). Requires scope `ads:write`.",
+        "description": "Makes a real Meta Instant Form on a Facebook Page. Meta only. A form needs at least one question, from `standard_fields`, `custom_questions` or both; your own questions show first. A form cannot be changed after it is created. Requires scope `ads:write`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -39893,11 +39893,14 @@
                 "properties": {
                   "page_id": {
                     "type": "string",
-                    "example": "1234567890"
+                    "example": "1234567890",
+                    "description": "The Facebook Page the form belongs to. The workspace's Meta connection must share it for lead forms."
                   },
                   "name": {
                     "type": "string",
-                    "example": "Free Consultation Sign-up"
+                    "example": "Free Consultation Sign-up",
+                    "description": "What you call the form. People who fill it in do not see it.",
+                    "maxLength": 255
                   },
                   "standard_fields": {
                     "type": "array",
@@ -39908,33 +39911,197 @@
                         "FIRST_NAME",
                         "LAST_NAME",
                         "EMAIL",
+                        "WORK_EMAIL",
                         "PHONE_NUMBER",
+                        "WORK_PHONE_NUMBER",
+                        "STREET_ADDRESS",
                         "CITY",
                         "STATE",
-                        "COUNTRY",
                         "ZIP",
+                        "COUNTRY",
                         "JOB_TITLE",
-                        "COMPANY_NAME"
+                        "COMPANY_NAME",
+                        "DATE_OF_BIRTH"
                       ]
                     },
                     "example": [
                       "FULL_NAME",
                       "EMAIL"
+                    ],
+                    "description": "Contact questions. Meta fills in what it knows about the person."
+                  },
+                  "custom_questions": {
+                    "type": "array",
+                    "maxItems": 15,
+                    "description": "Your own questions, in the order people see them.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "label"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "short_answer",
+                            "multiple_choice",
+                            "appointment"
+                          ],
+                          "description": "`appointment` shows Meta's date and time picker. It does not check a calendar."
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 255,
+                          "description": "The question."
+                        },
+                        "options": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 50,
+                          "items": {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          "description": "The answers to choose from. `multiple_choice` only, and required there."
+                        },
+                        "help_text": {
+                          "type": "string",
+                          "maxLength": 255,
+                          "description": "Text under the question. `appointment` only."
+                        }
+                      }
+                    },
+                    "example": [
+                      {
+                        "type": "multiple_choice",
+                        "label": "When would you like to start?",
+                        "options": [
+                          "This month",
+                          "In 1-3 months",
+                          "Just looking"
+                        ]
+                      },
+                      {
+                        "type": "short_answer",
+                        "label": "What would you like help with?"
+                      },
+                      {
+                        "type": "appointment",
+                        "label": "When should we call you?",
+                        "help_text": "We will confirm by phone."
+                      }
                     ]
+                  },
+                  "form_type": {
+                    "type": "string",
+                    "enum": [
+                      "more_volume",
+                      "higher_intent"
+                    ],
+                    "default": "more_volume",
+                    "description": "`more_volume` is quick to send. `higher_intent` adds a step where people review their answers before they send them."
+                  },
+                  "greeting": {
+                    "type": "object",
+                    "required": [
+                      "headline"
+                    ],
+                    "description": "What people read before the questions. Send `text` or `points`, not both. Leave it out for no greeting.",
+                    "properties": {
+                      "headline": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "description": "The headline."
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "One paragraph."
+                      },
+                      "points": {
+                        "type": "array",
+                        "maxItems": 10,
+                        "items": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "description": "A bullet list instead of a paragraph."
+                      }
+                    },
+                    "example": {
+                      "headline": "Book your free consultation",
+                      "text": "Tell us what you need and we will call you back."
+                    }
                   },
                   "privacy_policy_url": {
                     "type": "string",
-                    "example": "https://example.com/privacy"
+                    "example": "https://example.com/privacy",
+                    "description": "Meta requires one. A full web address, like https://example.com/privacy."
                   },
                   "privacy_policy_text": {
                     "type": "string",
-                    "example": "Privacy Policy"
+                    "example": "Privacy Policy",
+                    "description": "The words of the privacy link.",
+                    "maxLength": 70
+                  },
+                  "thank_you": {
+                    "type": "object",
+                    "required": [
+                      "headline",
+                      "button_text"
+                    ],
+                    "description": "What people see after they send the form. Leave it out for Meta's own page.",
+                    "properties": {
+                      "headline": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "description": "The headline."
+                      },
+                      "message": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "The text under it."
+                      },
+                      "button": {
+                        "type": "string",
+                        "enum": [
+                          "website",
+                          "call"
+                        ],
+                        "default": "website",
+                        "description": "What the button does."
+                      },
+                      "button_text": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "description": "The words on the button."
+                      },
+                      "website_url": {
+                        "type": "string",
+                        "description": "Where the button goes: a full web address. Required with `button: website`."
+                      },
+                      "phone": {
+                        "type": "string",
+                        "description": "The number it calls, with its country code, like +442071234567. Required with `button: call`."
+                      },
+                      "phone_country": {
+                        "type": "string",
+                        "description": "The 2-letter country of that number, like GB. Required with `button: call`."
+                      }
+                    },
+                    "example": {
+                      "headline": "Thank you, you are all set",
+                      "message": "We will call you soon.",
+                      "button": "website",
+                      "button_text": "Visit our website",
+                      "website_url": "https://example.com"
+                    }
                   }
                 },
                 "required": [
                   "page_id",
                   "name",
-                  "standard_fields",
                   "privacy_policy_url"
                 ]
               }
@@ -39972,8 +40139,49 @@
               }
             }
           },
+          "202": {
+            "description": "The form was created on Meta, but it is not in `GET /ads/lead-forms` yet. The next sync adds it. Do not create it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "998877665544"
+                        },
+                        "local_save_failed": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "warning": {
+                          "type": "string",
+                          "example": "The lead form was created on Meta, but it is not in GET /v1/ads/lead-forms yet. The next sync adds it. Do not create it again."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "description": "`CREATE_FAILED` with `retryable: false`: Meta did not answer, so the form may have been created. Look for it in `GET /ads/lead-forms` after the next sync before you try again."
           }
         },
         "x-scopes": [
