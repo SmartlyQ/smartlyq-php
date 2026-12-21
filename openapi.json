@@ -39902,6 +39902,45 @@
                     "description": "What you call the form. People who fill it in do not see it.",
                     "maxLength": 255
                   },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "AR_AR",
+                      "CS_CZ",
+                      "DA_DK",
+                      "DE_DE",
+                      "EL_GR",
+                      "EN_GB",
+                      "EN_US",
+                      "ES_ES",
+                      "ES_LA",
+                      "FI_FI",
+                      "FR_FR",
+                      "HE_IL",
+                      "HI_IN",
+                      "HU_HU",
+                      "ID_ID",
+                      "IT_IT",
+                      "JA_JP",
+                      "KO_KR",
+                      "NB_NO",
+                      "NL_NL",
+                      "PL_PL",
+                      "PT_BR",
+                      "PT_PT",
+                      "RO_RO",
+                      "RU_RU",
+                      "SV_SE",
+                      "TH_TH",
+                      "TR_TR",
+                      "VI_VN",
+                      "ZH_CN",
+                      "ZH_HK",
+                      "ZH_TW"
+                    ],
+                    "example": "EN_US",
+                    "description": "The language of Meta's own words on the form, such as the contact questions. Your texts stay as you send them. Leave it out and Meta uses `EN_US`."
+                  },
                   "standard_fields": {
                     "type": "array",
                     "items": {
@@ -39929,6 +39968,16 @@
                       "EMAIL"
                     ],
                     "description": "Contact questions. Meta fills in what it knows about the person."
+                  },
+                  "phone_verification": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "optional",
+                      "required"
+                    ],
+                    "default": "off",
+                    "description": "Meta texts a code to check the phone number. `optional`: people can send the form without the code. `required`: they cannot. Needs `PHONE_NUMBER` in `standard_fields`. Meta may not offer it on every ad account; the error then carries its reason and no form is created."
                   },
                   "custom_questions": {
                     "type": "array",
