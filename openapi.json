@@ -38638,7 +38638,7 @@
                             "null"
                           ],
                           "example": null,
-                          "description": "Why `content` is empty or incomplete."
+                          "description": "Why `content` is empty or incomplete, for example when Meta showed only one text of each kind and the ad may have more."
                         },
                         "on": {
                           "type": [
@@ -38764,7 +38764,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- Meta keeps one headline, primary text and description on an ad with a story version, a video or a carousel. When the ad has several and you did not send the one to keep, the change is refused and nothing is lost. To keep them all, add the story version as a second ad.\n- `cards` replaces the whole content with a carousel.\n- `display_link` sets the short address shown on the ad; send it empty to remove it.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
+        "description": "Changes a Meta ad that exists. Send only what should change: everything else (image or video, texts, button, link, Page) is read from Meta and kept. The ad stays the same ad, on or off as it is.\n\n- Add or replace a story version: `story_image_url`, `story_video_url` or `story_media_id`. Send `story_image_url` empty to remove it.\n- New texts replace the old ones of the same kind; `headlines`, `primary_texts` and `descriptions` take up to 5 each.\n- Meta keeps one headline, primary text and description on an ad with a story version, a video or a carousel. When the ad has several and you did not send the one to keep, the change is refused and nothing is lost. To keep them all, add the story version as a second ad.\n- `cards` replaces the whole content with a carousel.\n- `display_link` sets the short address shown on the ad; send it empty to remove it.\n\nA name alone answers `200` at once. Content answers `202` with a `launch_id`; read `GET /ads/launches/{id}` for the result. Meta reviews changed content again, and a running ad can start learning again.\n\nAds that run an existing post, a lead form, calls, messages or a catalog, or that hold several images or videos in one ad, cannot be changed this way. Get the ad `id` from `GET /ads/ads`. Requires scope `ads:write`.",
         "parameters": [
           {
             "name": "id",
