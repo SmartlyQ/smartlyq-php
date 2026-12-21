@@ -41780,6 +41780,9 @@
           "Ads"
         ],
         "description": "The Facebook Pages an ad account can advertise for, with the Instagram account linked to each: the `page_id` and `instagram_user_id` that creating campaigns and ads take. Meta lists only the Pages that were ticked when Meta was connected. Requires scope `ads:read`.",
+        "x-scopes": [
+          "ads:read"
+        ],
         "parameters": [
           {
             "name": "ad_account_id",
