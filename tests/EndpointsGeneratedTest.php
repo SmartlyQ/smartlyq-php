@@ -298,6 +298,20 @@ final class EndpointsGeneratedTest extends TestCase
         $this->assertSame(['method' => 'GET', 'path' => '/ads/pixels'], $this->calls[0]);
     }
 
+    public function test_ads_createPixel(): void
+    {
+        $sq = $this->client();
+        $sq->ads->createPixel([]);
+        $this->assertSame(['method' => 'POST', 'path' => '/ads/pixels'], $this->calls[0]);
+    }
+
+    public function test_ads_getPixel(): void
+    {
+        $sq = $this->client();
+        $sq->ads->getPixel('test-id');
+        $this->assertSame(['method' => 'GET', 'path' => '/ads/pixels/test-id'], $this->calls[0]);
+    }
+
     public function test_ads_listLeadForms(): void
     {
         $sq = $this->client();

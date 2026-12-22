@@ -445,6 +445,32 @@ class AdsResource
     }
 
     /**
+     * Create a Meta pixel
+     *
+     * POST /ads/pixels
+     */
+    public function createPixel(array $body, array $options = []): array
+    {
+        return $this->client->request('POST', '/ads/pixels', [
+            'body' => $body,
+            'options' => $options,
+        ]);
+    }
+
+    /**
+     * Get one pixel with its events
+     *
+     * GET /ads/pixels/{id}
+     */
+    public function getPixel(string $id, array $query = [], array $options = []): array
+    {
+        return $this->client->request('GET', '/ads/pixels/' . rawurlencode($id), [
+            'query' => $query,
+            'options' => $options,
+        ]);
+    }
+
+    /**
      * List lead forms
      *
      * GET /ads/lead-forms

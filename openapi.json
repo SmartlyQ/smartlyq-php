@@ -39775,6 +39775,367 @@
         "x-scopes": [
           "ads:read"
         ]
+      },
+      "post": {
+        "summary": "Create a Meta pixel",
+        "operationId": "createAdPixel",
+        "x-scopes": [
+          "ads:write"
+        ],
+        "tags": [
+          "Ads"
+        ],
+        "description": "Makes a new Meta pixel in one of the ad accounts the workspace tracks. It also shows in Meta Events Manager. Putting it on funnels, websites and stores is done in the app (Ad Manager > Pixels). The person who owns the API key must be an owner or admin of the workspace. Requires scope `ads:write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ad_account_id",
+                  "name"
+                ],
+                "properties": {
+                  "ad_account_id": {
+                    "type": "string",
+                    "example": "act_123456789",
+                    "description": "A Meta ad account the workspace tracks (with or without `act_`)."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Main Store Pixel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The pixel was made",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "123456789012345",
+                          "description": "Meta's pixel id (platform_pixel_id in GET /ads/pixels)."
+                        },
+                        "local_id": {
+                          "type": "integer",
+                          "example": 9001,
+                          "description": "Its id in GET /ads/pixels and GET /ads/pixels/{id}. 0 when our list could not save it yet; the next sync adds it."
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Main Store Pixel"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "description": "Meta did not answer, so the pixel may have been made. Look for it in GET /ads/pixels after the next sync; create it again only if it is not there. `retryable` is false."
+          }
+        }
+      }
+    },
+    "/ads/pixels/{id}": {
+      "get": {
+        "summary": "Get one pixel with its events",
+        "operationId": "getAdPixel",
+        "x-scopes": [
+          "ads:read"
+        ],
+        "tags": [
+          "Ads"
+        ],
+        "description": "One Meta pixel as Ad Manager > Pixels shows it: what Meta counted over 7, 14 or 28 days (by day, by event, browser and server, website addresses) and the funnels, websites and stores of this workspace that carry it. Read-only. Meta's numbers are kept for 5 minutes. Requires scope `ads:read`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The pixel's `id` from `GET /ads/pixels` (not the platform's pixel id)."
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                14,
+                28
+              ],
+              "default": 7
+            },
+            "description": "The period. Any other value is refused with `422`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The pixel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "pixel": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "example": 9001
+                            },
+                            "platform_pixel_id": {
+                              "type": "string",
+                              "example": "123456789012345"
+                            },
+                            "ad_account_id": {
+                              "type": "string",
+                              "example": "act_123456789"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Main Store Pixel"
+                            },
+                            "status": {
+                              "type": "string",
+                              "example": "active"
+                            }
+                          }
+                        },
+                        "meta_connected": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "stats": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "What Meta counted for the pixel over the period, read from Meta and kept for 5 minutes. null when Meta Ads is not connected.",
+                          "properties": {
+                            "read": {
+                              "type": "boolean",
+                              "example": true,
+                              "description": "false when Meta did not send the numbers just now. That is not the same as zero events: ask again in a minute."
+                            },
+                            "days": {
+                              "type": "integer",
+                              "example": 7
+                            },
+                            "last_fired": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": "2026-12-22T11:18:10+0200",
+                              "description": "When Meta last received an event for this pixel, in Meta's format. null when Meta did not say."
+                            },
+                            "unavailable": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Meta reports the pixel as unavailable."
+                            },
+                            "total": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 291,
+                              "description": "Events in the period. null when not read."
+                            },
+                            "browser": {
+                              "type": "integer",
+                              "example": 198
+                            },
+                            "server": {
+                              "type": "integer",
+                              "example": 43,
+                              "description": "Events sent from our server (Conversions API)."
+                            },
+                            "server_share": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 18,
+                              "description": "Server events as a percentage of all events. null when there were none."
+                            },
+                            "by_day": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "date": {
+                                    "type": "string",
+                                    "example": "2026-12-22"
+                                  },
+                                  "browser": {
+                                    "type": "integer",
+                                    "example": 31
+                                  },
+                                  "server": {
+                                    "type": "integer",
+                                    "example": 20
+                                  }
+                                }
+                              },
+                              "description": "One entry per day, oldest first, in the time zone Meta answers in."
+                            },
+                            "events": {
+                              "type": [
+                                "array",
+                                "null"
+                              ],
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "example": "PageView"
+                                  },
+                                  "count": {
+                                    "type": "integer",
+                                    "example": 190
+                                  },
+                                  "last": {
+                                    "type": "string",
+                                    "example": "2026-12-22T11:00:00+0200",
+                                    "description": "Start of the latest hour with this event."
+                                  },
+                                  "last_24h": {
+                                    "type": "boolean",
+                                    "example": true
+                                  }
+                                }
+                              }
+                            },
+                            "hosts": {
+                              "type": [
+                                "array",
+                                "null"
+                              ],
+                              "description": "Website addresses the events came from, biggest first, at most 8. Meta counts by address, not by page.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "host": {
+                                    "type": "string",
+                                    "example": "shop.example.com"
+                                  },
+                                  "count": {
+                                    "type": "integer",
+                                    "example": 73
+                                  }
+                                }
+                              }
+                            },
+                            "hosts_more": {
+                              "type": "integer",
+                              "example": 11,
+                              "description": "How many more addresses sent events."
+                            }
+                          }
+                        },
+                        "pages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "funnel",
+                                  "website",
+                                  "store"
+                                ],
+                                "example": "funnel"
+                              },
+                              "id": {
+                                "type": "integer",
+                                "example": 12
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Spring sale"
+                              },
+                              "domain": {
+                                "type": "string",
+                                "example": "sale.example.com",
+                                "description": "The page's own domain, empty when it has none."
+                              },
+                              "server_events": {
+                                "type": "boolean",
+                                "example": true,
+                                "description": "A Conversions API token is saved, so our server also sends events."
+                              }
+                            }
+                          },
+                          "description": "Funnels, websites and stores of this workspace that send events to this pixel."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RequestMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
       }
     },
     "/ads/lead-forms": {

@@ -143,6 +143,8 @@ All methods below are available on the client. Full request/response documentati
 | `$sq->ads->listAudiences($query?)` | `GET /ads/audiences` | List audiences |
 | `$sq->ads->createAudience($body)` | `POST /ads/audiences` | Create an audience |
 | `$sq->ads->listPixels($query?)` | `GET /ads/pixels` | List pixels / conversion destinations |
+| `$sq->ads->createPixel($body)` | `POST /ads/pixels` | Create a Meta pixel |
+| `$sq->ads->getPixel($id, $query?)` | `GET /ads/pixels/{id}` | Get one pixel with its events |
 | `$sq->ads->listLeadForms($query?)` | `GET /ads/lead-forms` | List lead forms |
 | `$sq->ads->createLeadForm($body)` | `POST /ads/lead-forms` | Create a lead form |
 | `$sq->ads->listCreatives($query?)` | `GET /ads/creatives` | List creatives |
