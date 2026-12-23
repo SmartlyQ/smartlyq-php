@@ -2025,7 +2025,7 @@
     "/seo/youtube-serp": {
       "post": {
         "summary": "YouTube search results",
-        "description": "Live YouTube search results for a phrase: the videos, channels, playlists and ads YouTube shows, in order, with views, channel, length, publish date and a Shorts flag. Use it to see who ranks for a topic and to check where your own videos stand. Charged per block of 20 results (`depth` 20 to 100). YouTube gives no search volume; use POST /seo/keyword-research for Google volumes. Requires scope `seo:read`.",
+        "description": "Live YouTube search results for a phrase: the videos, channels, playlists and ads YouTube shows, in order, with views, channel, length, publish date and a Shorts flag. Use it to see who ranks for a topic and to check where your own videos stand. Charged per block of 20 results (`depth` 20 to 100). The answer follows YouTube's results page: about `depth` results plus any channel cards and shelves YouTube shows (such as a channel's latest videos), so `items` can be longer than `depth`. In a language other than English, videos may come without `timestamp`; `published` is YouTube's own text. YouTube gives no search volume; use POST /seo/keyword-research for Google volumes. Requires scope `seo:read`.",
         "operationId": "seoYoutubeSerp",
         "tags": [
           "SEO"
@@ -2110,7 +2110,7 @@
                         },
                         "items": {
                           "type": "array",
-                          "description": "type video, paid_video, channel or playlist, with position. Videos carry title, video_id, url, channel_name, channel_id, channel_url, description, views, published, timestamp, duration_seconds, is_live, is_shorts, badges; channels carry name, channel_id, url, video_count, is_verified, description; playlists carry title, playlist_id, url, channel_name, videos_count.",
+                          "description": "type video, paid_video, channel or playlist, with position. Videos carry title, video_id, url, channel_name, channel_id, channel_url, description, views, published, timestamp, duration_seconds, is_live, is_shorts, badges; channels carry name, channel_id, url, video_count (null when not known), is_verified, description; playlists carry title, playlist_id, url, channel_name, videos_count.",
                           "items": {
                             "type": "object"
                           }
@@ -2188,7 +2188,7 @@
     "/seo/youtube-video": {
       "post": {
         "summary": "YouTube video details",
-        "description": "Live details of any public YouTube video: title, description, its tags, views, likes, comments, channel and subscribers, category, length and which subtitles exist. Use it to see what competing videos do (their tags and titles). For your own videos, GET /social/posts/{post_id}/youtube-metadata reads the same through your channel connection, free. A video YouTube does not show answers 404. Requires scope `seo:read`.",
+        "description": "Live details of any public YouTube video: title, description, its tags, views, likes, comments, channel and subscribers, category, length and which subtitles exist. Details always come in English, whatever `language` is sent: `published` and `channel_subscribers_text` read in English, and `timestamp` is the exact publish time. Title, description and tags are the video's own. Use it to see what competing videos do (their tags and titles). For your own videos, GET /social/posts/{post_id}/youtube-metadata reads the same through your channel connection, free. A video YouTube does not show answers 404. Requires scope `seo:read`.",
         "operationId": "seoYoutubeVideo",
         "tags": [
           "SEO"
@@ -2215,7 +2215,7 @@
                   "language": {
                     "type": "string",
                     "default": "en",
-                    "description": "Language code."
+                    "description": "Ignored: details always come in English. Accepted so existing calls keep working."
                   }
                 }
               }
@@ -2280,14 +2280,14 @@
                             "integer",
                             "null"
                           ],
-                          "description": "The number; null on markets where YouTube shows only a rounded text."
+                          "description": "The subscriber number; null when YouTube shows none."
                         },
                         "channel_subscribers_text": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "description": "The subscriber count as YouTube shows it, in the market's language."
+                          "description": "The subscriber count as YouTube shows it, in English."
                         },
                         "category": {
                           "type": [
