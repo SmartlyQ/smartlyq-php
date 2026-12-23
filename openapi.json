@@ -39881,7 +39881,7 @@
         "tags": [
           "Ads"
         ],
-        "description": "One Meta pixel as Ad Manager > Pixels shows it: what Meta counted over 7, 14 or 28 days (by day, by event, browser and server, website addresses) and the funnels, websites and stores of this workspace that carry it. Read-only. Meta's numbers are kept for 5 minutes. Requires scope `ads:read`.",
+        "description": "One Meta pixel as Ad Manager > Pixels shows it: what Meta counted over the last 7, 14 or 28 whole days up to yesterday, the same days as Events Manager's \"Last N days\" (by day, by event, browser and server, website addresses) and the funnels, websites and stores of this workspace that carry it. Read-only. Meta's numbers are kept for 5 minutes. Requires scope `ads:read`.",
         "parameters": [
           {
             "name": "id",
@@ -39988,7 +39988,7 @@
                                 "null"
                               ],
                               "example": 291,
-                              "description": "Events in the period. null when not read."
+                              "description": "Events in the period: Meta's counts per event, the numbers Events Manager shows. null when not read."
                             },
                             "browser": {
                               "type": "integer",
@@ -39997,7 +39997,7 @@
                             "server": {
                               "type": "integer",
                               "example": 43,
-                              "description": "Events sent from our server (Conversions API)."
+                              "description": "Events Meta received from a server (Conversions API): ours or another one, such as a website plugin."
                             },
                             "server_share": {
                               "type": [
@@ -40005,7 +40005,7 @@
                                 "null"
                               ],
                               "example": 18,
-                              "description": "Server events as a percentage of all events. null when there were none."
+                              "description": "Server events as a percentage of browser plus server events. Meta gives this split for only part of the events, so browser plus server can be lower than total. null when there were none."
                             },
                             "by_day": {
                               "type": "array",
@@ -40015,6 +40015,10 @@
                                   "date": {
                                     "type": "string",
                                     "example": "2026-12-22"
+                                  },
+                                  "total": {
+                                    "type": "integer",
+                                    "example": 51
                                   },
                                   "browser": {
                                     "type": "integer",
@@ -40026,7 +40030,7 @@
                                   }
                                 }
                               },
-                              "description": "One entry per day, oldest first, in the time zone Meta answers in."
+                              "description": "One entry per whole day up to yesterday, oldest first, in the time zone Meta answers in. total is all events that day; browser and server are Meta's split."
                             },
                             "events": {
                               "type": [
