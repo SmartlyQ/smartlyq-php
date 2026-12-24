@@ -35261,6 +35261,15 @@
                         "example": "",
                         "description": "Meta instant form for `objective: leads`. Use `platform_form_id` from `GET /ads/lead-forms`; our own `id` is accepted too."
                       },
+                      "lead_goal": {
+                        "type": "string",
+                        "enum": [
+                          "volume",
+                          "quality"
+                        ],
+                        "default": "volume",
+                        "description": "With `lead_form_id`. `volume`: as many leads as possible. `quality`: Meta looks for people more likely to become customers, which usually means fewer leads that cost more each."
+                      },
                       "placements": {
                         "type": "array",
                         "items": {
@@ -40458,6 +40467,57 @@
                     "description": "The words of the privacy link.",
                     "maxLength": 70
                   },
+                  "consent": {
+                    "type": "object",
+                    "required": [
+                      "text"
+                    ],
+                    "description": "Your own consent text on the form's privacy step, with up to 5 checkboxes. A checkbox always starts unticked. In the CRM, each one the person ticks becomes a tag on the contact. Leave it out for none.",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "description": "The title above the text."
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "What the person agrees to."
+                      },
+                      "checkboxes": {
+                        "type": "array",
+                        "maxItems": 5,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 255,
+                              "description": "The words next to the checkbox."
+                            },
+                            "required": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "`true`: the form cannot be sent without it."
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "example": {
+                      "title": "Stay in touch",
+                      "text": "We would like to send you our offers. You can stop at any time.",
+                      "checkboxes": [
+                        {
+                          "text": "I agree to receive offers by email",
+                          "required": false
+                        }
+                      ]
+                    }
+                  },
                   "thank_you": {
                     "type": "object",
                     "required": [
@@ -40510,6 +40570,11 @@
                       "button_text": "Visit our website",
                       "website_url": "https://example.com"
                     }
+                  },
+                  "send_to_crm": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Each lead becomes a contact in the CRM on its own, with the ad it came from. Needs an email or phone question (`EMAIL`, `WORK_EMAIL`, `PHONE_NUMBER` or `WORK_PHONE_NUMBER`): with `true` and neither, the answer is `422`; left out and neither, the form is made without the CRM. `false` leaves the leads at Meta."
                   }
                 },
                 "required": [
@@ -40541,6 +40606,17 @@
                         "id": {
                           "type": "string",
                           "example": "998877665544"
+                        },
+                        "crm_sync": {
+                          "type": "string",
+                          "enum": [
+                            "on",
+                            "off",
+                            "page_off",
+                            "failed"
+                          ],
+                          "example": "on",
+                          "description": "Whether the form's leads go to the CRM. `on`: from the first lead. `off`: `send_to_crm` was `false`, or the form asks for no email or phone. `page_off`: lead sync is switched off for this Page. `failed`: the form was made, but switching it on did not work; turn it on in Sales > Lead Form Sync."
                         }
                       }
                     },
@@ -40571,6 +40647,17 @@
                         "id": {
                           "type": "string",
                           "example": "998877665544"
+                        },
+                        "crm_sync": {
+                          "type": "string",
+                          "enum": [
+                            "on",
+                            "off",
+                            "page_off",
+                            "failed"
+                          ],
+                          "example": "on",
+                          "description": "Whether the form's leads go to the CRM. `on`: from the first lead. `off`: `send_to_crm` was `false`, or the form asks for no email or phone. `page_off`: lead sync is switched off for this Page. `failed`: the form was made, but switching it on did not work; turn it on in Sales > Lead Form Sync."
                         },
                         "local_save_failed": {
                           "type": "boolean",
@@ -41605,6 +41692,18 @@
               "type": "integer"
             },
             "description": "Only this ad set (our id)."
+          },
+          {
+            "name": "counted",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "last_click",
+                "first_click"
+              ]
+            },
+            "description": "Also return the leads, qualified leads and sales counted here for each row, by the last or the first ad the person clicked. Left out: only what Meta counted."
           }
         ],
         "responses": {
@@ -41700,6 +41799,66 @@
                                   "null"
                                 ],
                                 "example": 0.32
+                              },
+                              "counted": {
+                                "type": "object",
+                                "description": "Only with `counted`. The leads and sales that arrived here and are tied to this row.",
+                                "properties": {
+                                  "leads": {
+                                    "type": "integer",
+                                    "example": 12
+                                  },
+                                  "qualified_leads": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 4,
+                                    "description": "Of these leads, those whose deal reached the stage picked in Ad Manager > Conversions > CRM events. Null until a stage is picked."
+                                  },
+                                  "sales": {
+                                    "type": "integer",
+                                    "example": 7,
+                                    "description": "Paid orders and won deals."
+                                  },
+                                  "revenue": {
+                                    "type": "number",
+                                    "example": 610.0,
+                                    "description": "In the ad account currency. Sales in another currency count in `sales` and are left out here."
+                                  },
+                                  "cost_per_lead": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 10.0,
+                                    "description": "spend / leads; null without either."
+                                  },
+                                  "cost_per_qualified_lead": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 30.0,
+                                    "description": "spend / qualified_leads; null without either."
+                                  },
+                                  "cost_per_sale": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 17.14,
+                                    "description": "spend / sales; null without either."
+                                  },
+                                  "roas": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 5.08,
+                                    "description": "revenue / spend; null without spend, or when part of the sales came in another currency."
+                                  }
+                                }
                               }
                             }
                           }
@@ -41783,6 +41942,76 @@
                                   "description": "purchase_value / spend; null without spend."
                                 }
                               }
+                            },
+                            "counted": {
+                              "type": "object",
+                              "description": "Only with `counted`.",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "last_click",
+                                    "first_click"
+                                  ]
+                                },
+                                "currency": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "example": "USD"
+                                },
+                                "since": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "date",
+                                  "example": "2026-12-24",
+                                  "description": "The day of the first lead recorded with its source. Leads before it are not counted."
+                                },
+                                "qualified_stage": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "example": "Good lead",
+                                  "description": "The CRM stage that makes a lead a qualified one. Null until one is picked."
+                                },
+                                "time_zone": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "example": "Europe/Athens",
+                                  "description": "The time zone the days are counted in: the ad account's own, so they are the same days as Meta's."
+                                },
+                                "not_tied_to_an_ad": {
+                                  "type": "object",
+                                  "description": "From Facebook or Instagram, but not tied to one ad: the link had no tracking tags, or the ad is not in this workspace.",
+                                  "properties": {
+                                    "leads": {
+                                      "type": "integer",
+                                      "example": 1
+                                    },
+                                    "qualified_leads": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ],
+                                      "example": 0
+                                    },
+                                    "sales": {
+                                      "type": "integer",
+                                      "example": 0
+                                    },
+                                    "revenue": {
+                                      "type": "number",
+                                      "example": 0.0
+                                    }
+                                  }
+                                }
+                              }
                             }
                           }
                         }
@@ -41809,7 +42038,7 @@
         "x-scopes": [
           "ads:read"
         ],
-        "description": "A Meta ad account's ads, ad sets or campaigns, ranked, over any dates or all time. Read live from Meta, so it answers questions like \"the top 10 ads by lifetime sales\": the rows of `GET /ads/ads`, `/ad-sets` and `/campaigns` carry a fixed 28-day total.\n\n- **Period:** leave `date_from` and `date_to` out for all time (everything Meta keeps, up to 37 months), or send both.\n- **Ranking:** `sort` (default `purchase_value`), `limit` 1-100 (default 10). `summary.totals` covers every row Meta returned, not only the ones listed.\n- **Scope:** an ad account this workspace tracks (default: its default one), optionally one `campaign_id` or `ad_set_id` (our ids).\n\nPurchases, purchase value and leads are counted as in the other ads endpoints. Meta only; nothing is changed. Requires scope `ads:read`."
+        "description": "A Meta ad account's ads, ad sets or campaigns, ranked, over any dates or all time. Read live from Meta, so it answers questions like \"the top 10 ads by lifetime sales\": the rows of `GET /ads/ads`, `/ad-sets` and `/campaigns` carry a fixed 28-day total.\n\n- **Period:** leave `date_from` and `date_to` out for all time (everything Meta keeps, up to 37 months), or send both.\n- **Ranking:** `sort` (default `purchase_value`), `limit` 1-100 (default 10). `summary.totals` covers every row Meta returned, not only the ones listed.\n- **Scope:** an ad account this workspace tracks (default: its default one), optionally one `campaign_id` or `ad_set_id` (our ids).\n- **Our own count:** send `counted` to get, next to Meta's numbers, the leads and sales that arrived in the workspace for each row, by the last or first ad clicked. The two can differ: Meta also counts people who only saw an ad.\n\nPurchases, purchase value and leads are counted as in the other ads endpoints. Meta only; nothing is changed. Requires scope `ads:read`."
       }
     },
     "/ads/analytics": {
