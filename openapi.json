@@ -2397,7 +2397,7 @@
     "/seo/youtube-subtitles": {
       "post": {
         "summary": "YouTube video transcript",
-        "description": "The transcript (subtitles) of a public YouTube video, line by line with start and end seconds, plus the whole text; optionally translated. Use it to write titles, descriptions and tags from what the video actually says. Requires scope `seo:read`.",
+        "description": "The transcript (subtitles) of a public YouTube video, line by line with start and end seconds, plus the whole text; optionally translated. It is read in the language spoken in the video, found automatically. `404` when there is no transcript to read (nothing is charged). Use it to write titles, descriptions and tags from what the video actually says. Requires scope `seo:read`.",
         "operationId": "seoYoutubeSubtitles",
         "tags": [
           "SEO"
@@ -2418,7 +2418,7 @@
                   },
                   "subtitles_language": {
                     "type": "string",
-                    "description": "Which subtitles to read, as a language code (see `subtitles` in POST /seo/youtube-video). Leave out for the video's own."
+                    "description": "Which subtitles to read, as a language code (see `subtitles` in POST /seo/youtube-video). Leave out for the video's own. When these do not exist the answer is `404`, never another language."
                   },
                   "translate_to": {
                     "type": "string",
@@ -2431,8 +2431,7 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "en",
-                    "description": "Language code."
+                    "description": "The language spoken in the video, as a language code, when you know it. Leave it out and it is found for you; when there is no transcript in the language you send, the video's own is read."
                   }
                 }
               }
@@ -25683,7 +25682,7 @@
         "tags": [
           "Social"
         ],
-        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). Works for videos posted through SmartlyQ and for videos uploaded straight to YouTube once POST /social/posts/sync-external imported them (they list in GET /social/posts?status=external&platform=youtube). In a workspace that needs posts approved, only someone who may approve posts can change a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
+        "description": "Your own post, or any post in the workspace when the key's creator is the owner or an admin; a post you can see but not change answers 403 NOT_YOUR_POST, one you cannot see 404. Post-publish updates for the post's YouTube leg: title, description, tags (snippet is fetched and merged so nothing else changes, the video's spoken language included; a video with no spoken language set gets the language of its title and description when that is set, else YouTube marks it as US English), add to a playlist, and/or set a custom thumbnail from a public URL (JPEG or PNG, up to 50 MB; YouTube takes a custom thumbnail only on a phone-verified channel). Works for videos posted through SmartlyQ and for videos uploaded straight to YouTube once POST /social/posts/sync-external imported them (they list in GET /social/posts?status=external&platform=youtube). In a workspace that needs posts approved, only someone who may approve posts can change a published post: anyone else gets 403 `APPROVAL_REQUIRED` and nothing changes. Requires scope `social:write`.",
         "parameters": [
           {
             "name": "post_id",
