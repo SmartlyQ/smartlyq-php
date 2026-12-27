@@ -19261,6 +19261,9 @@
                             "_thumbnail": {
                               "$ref": "#/components/schemas/VideoCoverOptions"
                             },
+                            "pinterest": {
+                              "$ref": "#/components/schemas/PinterestPlatformOptions"
+                            },
                             "instagram": {
                               "$ref": "#/components/schemas/InstagramPlatformOptions"
                             },
@@ -19530,6 +19533,9 @@
                             },
                             "_thumbnail": {
                               "$ref": "#/components/schemas/VideoCoverOptions"
+                            },
+                            "pinterest": {
+                              "$ref": "#/components/schemas/PinterestPlatformOptions"
                             },
                             "instagram": {
                               "$ref": "#/components/schemas/InstagramPlatformOptions"
@@ -50832,10 +50838,11 @@
                 "tumblr",
                 "telegram",
                 "discord",
+                "pinterest",
                 "community"
               ]
             },
-            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page."
+            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page. A Pinterest post needs `platform_options.pinterest.board_id`. Any other name is refused with VALIDATION_ERROR and nothing is posted."
           },
           "account_ids": {
             "type": "array",
@@ -50903,6 +50910,9 @@
               "_thumbnail": {
                 "$ref": "#/components/schemas/VideoCoverOptions"
               },
+              "pinterest": {
+                "$ref": "#/components/schemas/PinterestPlatformOptions"
+              },
               "instagram": {
                 "$ref": "#/components/schemas/InstagramPlatformOptions"
               },
@@ -50953,10 +50963,11 @@
                 "tumblr",
                 "telegram",
                 "discord",
+                "pinterest",
                 "community"
               ]
             },
-            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page."
+            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page. A Pinterest post needs `platform_options.pinterest.board_id`. Any other name is refused with VALIDATION_ERROR and nothing is posted."
           },
           "account_ids": {
             "type": "array",
@@ -51061,6 +51072,9 @@
               },
               "_thumbnail": {
                 "$ref": "#/components/schemas/VideoCoverOptions"
+              },
+              "pinterest": {
+                "$ref": "#/components/schemas/PinterestPlatformOptions"
               },
               "instagram": {
                 "$ref": "#/components/schemas/InstagramPlatformOptions"
@@ -51595,7 +51609,7 @@
       },
       "VideoCoverOptions": {
         "type": "object",
-        "description": "Custom cover for a video, used by every network of the post that takes one: YouTube (JPEG or PNG; the channel must be phone-verified), Instagram Reels (JPEG only), Facebook and LinkedIn take `url`. TikTok takes only `timestamp_ms`.",
+        "description": "Custom cover for a video, used by every network of the post that takes one: YouTube (JPEG or PNG; the channel must be phone-verified), Instagram Reels (JPEG only), Facebook, LinkedIn and Pinterest take `url`. TikTok takes only `timestamp_ms`.",
         "properties": {
           "url": {
             "type": "string",
@@ -51610,6 +51624,50 @@
         "additionalProperties": true,
         "example": {
           "url": "https://example.com/cover.jpg"
+        }
+      },
+      "PinterestPlatformOptions": {
+        "type": "object",
+        "description": "Pinterest options. `board_id` is required, and every pin needs an image or a video. The post's text is the pin's description, up to 500 characters.",
+        "properties": {
+          "board_id": {
+            "type": "string",
+            "description": "Required. The board to pin to: GET /social/accounts/{account_id}/pinterest/boards lists them. A board belongs to one account, so post to each Pinterest account on its own."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Title of the pin, up to 100 characters."
+          },
+          "link": {
+            "type": "string",
+            "description": "Where the pin leads when someone clicks it."
+          },
+          "alt_text": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Description of the picture for people who cannot see it, up to 500 characters."
+          },
+          "content": {
+            "type": "string",
+            "description": "Text for Pinterest only, instead of the post's `content`."
+          },
+          "media_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Media for Pinterest only, instead of the post's `media_urls`. One image or one video is used; after a video, an image is its cover."
+          }
+        },
+        "required": [
+          "board_id"
+        ],
+        "additionalProperties": true,
+        "example": {
+          "board_id": "549755885175",
+          "title": "Summer menu",
+          "link": "https://example.com"
         }
       },
       "InstagramPlatformOptions": {
@@ -51777,6 +51835,9 @@
               "_thumbnail": {
                 "$ref": "#/components/schemas/VideoCoverOptions"
               },
+              "pinterest": {
+                "$ref": "#/components/schemas/PinterestPlatformOptions"
+              },
               "instagram": {
                 "$ref": "#/components/schemas/InstagramPlatformOptions"
               },
@@ -51809,10 +51870,11 @@
                 "tumblr",
                 "telegram",
                 "discord",
+                "pinterest",
                 "community"
               ]
             },
-            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page."
+            "description": "Target platforms. Use `twitter` for X and `gmb` for Google Business. `telegram` posts via the workspace's connected bot (created with @BotFather); `discord` posts via the connected server webhook. Both are connected in the dashboard's Social Accounts page. A Pinterest post needs `platform_options.pinterest.board_id`. Any other name is refused with VALIDATION_ERROR and nothing is posted."
           },
           "account_ids": {
             "type": "array",
