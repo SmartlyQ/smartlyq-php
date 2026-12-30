@@ -35371,6 +35371,14 @@
                     },
                     "additionalProperties": true
                   },
+                  "creative_enhancements": {
+                    "type": "string",
+                    "enum": [
+                      "off"
+                    ],
+                    "example": "off",
+                    "description": "`off` turns off every Meta creative enhancement we know: Meta then does not change your image, video or texts, add music or comments, show catalog products or change the format. Meta with a `page_id` only. When not sent, Meta decides. If Meta does not accept one of the switches, the ad is still made and `warnings` names it. Check it with `creative_enhancements` in `GET /ads/ads/{id}`. Needs no extra Meta permission."
+                  },
                   "budget_level": {
                     "type": "string",
                     "enum": [
@@ -37543,6 +37551,14 @@
                     },
                     "description": "Up to 4 links shown under the ad, each with its own label (at most 60 characters). For all ads of this call; single image or video ads only, without a story version or cards."
                   },
+                  "creative_enhancements": {
+                    "type": "string",
+                    "enum": [
+                      "off"
+                    ],
+                    "example": "off",
+                    "description": "`off` turns off every Meta creative enhancement we know: Meta then does not change your image, video or texts, add music or comments, show catalog products or change the format. For all ads of this call. When not sent, the ad account's Bulk launch settings apply. If Meta does not accept one of the switches, the ad is still made and `message` in `GET /ads/launches/{id}` names it."
+                  },
                   "display_link": {
                     "type": "string",
                     "maxLength": 100,
@@ -38614,6 +38630,41 @@
                           },
                           "description": "Meta: its sitelinks, in the shape PATCH takes, also when its content cannot be shown. Empty: none. Null when Meta did not show them."
                         },
+                        "creative_enhancements": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "Meta: what Meta may change on this ad by itself. `state` is `off` (nothing is on), `on` (at least one is) or `meta_decides` (nothing was set). Null when Meta did not show it.",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "on",
+                                "meta_decides"
+                              ],
+                              "example": "off"
+                            },
+                            "on": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "example": []
+                            },
+                            "off": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "example": [
+                                "image_touchups",
+                                "text_optimizations"
+                              ]
+                            }
+                          }
+                        },
                         "display_link": {
                           "type": [
                             "string",
@@ -38891,6 +38942,14 @@
                       }
                     },
                     "description": "Replaces the ad's sitelinks with up to 4 (labels at most 60 characters); an empty list removes them; leave it out to keep them, also more than 4 set in Ads Manager. Single image or video ads only."
+                  },
+                  "creative_enhancements": {
+                    "type": "string",
+                    "enum": [
+                      "off"
+                    ],
+                    "example": "off",
+                    "description": "`off` turns off every Meta creative enhancement we know: Meta then does not change your image, video or texts, add music or comments, show catalog products or change the format. Leave it out to keep the ad's own. It can be sent alone. Sitelinks stay."
                   },
                   "display_link": {
                     "type": "string",
